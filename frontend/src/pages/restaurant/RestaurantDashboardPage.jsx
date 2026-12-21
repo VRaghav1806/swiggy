@@ -8,6 +8,7 @@ export default function RestaurantDashboardPage() {
   const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState([]);
+  const [tieUpSubscribers, setTieUpSubscribers] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -15,8 +16,12 @@ export default function RestaurantDashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await restaurantApi.getSlots(date);
-      setSlots(res.data || []);
+      const [slotsRes, statsRes] = await Promise.all([
+        restaurantApi.getSlots(date),
+        restaurantApi.getTieUpStats(),
+      ]);
+      setSlots(slotsRes.data || []);
+      setTieUpSubscribers(statsRes.data?.activeSubscribersCount ?? 0);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,6 +61,7 @@ export default function RestaurantDashboardPage() {
           <h1 className="text-xl sm:text-2xl font-black text-slate-900">Kitchen Slots &amp; Preparation</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Adjust per-window kitchen capacity and open consolidated batch prep summaries.
+            {' '}• <strong className="text-swiggy-orange">{tieUpSubscribers} active daily tie-up subscriber(s)</strong>
           </p>
         </div>
         <input
