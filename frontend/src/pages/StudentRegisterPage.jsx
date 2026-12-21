@@ -51,23 +51,18 @@ export default function StudentRegisterPage() {
   };
 
   return (
-    <div className="relative overflow-hidden min-h-[calc(100vh-4.25rem)] flex items-center justify-center p-4 py-10">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-1/4 w-72 h-72 rounded-full bg-[#FC8019]/10 blur-3xl"
-      />
-
-      <div className="relative w-full max-w-lg card-3d p-6 sm:p-8 space-y-6 shadow-[0_24px_50px_-20px_rgba(194,65,12,0.20),0_4px_12px_-4px_rgba(194,65,12,0.08)] animate-scale-in">
-        <div className="flex items-center justify-between gap-3 pb-2 border-b border-orange-100/80">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 py-10">
+      <div className="w-full max-w-lg card-3d p-6 sm:p-8 space-y-6 animate-fade-up">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-stone-200/80">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FC8019] to-[#EA580C] text-white flex items-center justify-center shrink-0 shadow-[0_8px_16px_-4px_rgba(234,88,12,0.42),inset_0_1px_0_rgba(255,255,255,0.3)]">
+            <div className="w-10 h-10 rounded-lg bg-orange-50 border border-orange-200/80 text-[#EA580C] flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <h1 className="text-title-1">Campus Registration</h1>
           </div>
           <Link
             to="/login"
-            className="inline-flex items-center px-3 py-1 rounded-full bg-[#FFF7ED] border border-orange-200 text-xs font-heading font-bold text-[#EA580C] hover:bg-[#FFEDD5] hover:border-orange-300 transition-all"
+            className="text-xs font-semibold text-[#EA580C] hover:text-[#C2410C] transition-colors"
           >
             Sign In
           </Link>
@@ -77,8 +72,8 @@ export default function StudentRegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1.5">Full Name</label>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-zinc-700">Full Name</label>
               <input
                 required
                 value={form.fullName}
@@ -87,8 +82,8 @@ export default function StudentRegisterPage() {
                 placeholder="Aarav Sharma"
               />
             </div>
-            <div>
-              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1.5">Phone</label>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-zinc-700">Phone</label>
               <input
                 required
                 value={form.phone}
@@ -99,8 +94,8 @@ export default function StudentRegisterPage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1.5">Campus Hub</label>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-zinc-700">Campus Hub</label>
             <select
               required
               value={form.campusId}
@@ -117,8 +112,8 @@ export default function StudentRegisterPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1.5">Email</label>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-zinc-700">Email</label>
               <input
                 type="email"
                 required
@@ -128,8 +123,8 @@ export default function StudentRegisterPage() {
                 placeholder="you@iitb.ac.in"
               />
             </div>
-            <div>
-              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1.5">Password</label>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-zinc-700">Password</label>
               <input
                 type="password"
                 required
@@ -142,8 +137,8 @@ export default function StudentRegisterPage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1.5">Campus Access Code</label>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-zinc-700">Campus Access Code</label>
             <input
               value={form.accessCode}
               onChange={(e) => setForm({ ...form, accessCode: e.target.value })}
@@ -152,7 +147,7 @@ export default function StudentRegisterPage() {
             />
           </div>
 
-          <button type="submit" disabled={submitting} className="btn-3d-primary w-full py-3 text-sm mt-1">
+          <button type="submit" disabled={submitting} className="btn-3d-primary w-full h-11 mt-1">
             {submitting ? 'Verifying' : 'Verify & Register'}
           </button>
         </form>
