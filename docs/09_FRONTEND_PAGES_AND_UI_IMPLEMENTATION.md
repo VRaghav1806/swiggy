@@ -107,4 +107,7 @@ Every data-fetching view implements:
 2. **Empty State:** Contextual `EmptyState.jsx` (e.g., "No open BreakSure slots for today on your campus.").
 3. **Error State:** `ErrorBanner.jsx` displaying backend `message` with a "Retry" button.
 4. **Installable 3D PWA Shell:** `manifest.webmanifest`, `sw.js`, `icon.svg`, desktop pill nav + mobile bottom tab bar (`Navbar.jsx`), plus Student `DailyMealPlanPage.jsx` and `MonthlyBillPage.jsx`.
+5. **4-Level Warm Orange Color Hierarchy & 4-Tier Typography:**
+   - Colors: Level 1 Deep (`#9A3412`/`#7C2D12`), Level 2 Primary (`#EA580C`/`#FC8019`), Level 3 Medium (`#FB923C`/Emerald), Level 4 Soft Canvas (`#FFF7ED`/`#FFFBF7`), with zero black surfaces.
+   - Fonts: `Plus Jakarta Sans` (`.text-title-1`, `.text-title-2`), `Inter` (`.text-label-3`), `JetBrains Mono` (`.text-code-4`), single-row aligned button groups, and concise labels without paragraph prose or em-dashes.
 
