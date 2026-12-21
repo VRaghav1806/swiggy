@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Building2, Clock, MapPin, Plus } from 'lucide-react';
 import { campusAdminApi } from '../../api/endpoints';
 import { ErrorBanner, LoadingSpinner } from '../../components/UiStates';
 
@@ -7,7 +8,7 @@ export default function CampusAdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [ppForm, setPpForm] = useState({ name: '', locationDetails: '', openTime: '08:00', closeTime: '20:00', maxConcurrentOrders: 50 });
-  const [winForm, setWinForm] = useState({ name: '', startTime: '15:00', endTime: '15:20', defaultCutoffMinutes: 30, gracePeriodMinutes: 15 });
+  const [winForm, setWinForm] = useState({ name: '', startTime: '15:00', endTime: '15:20', defaultCutoffMinutes: 120, gracePeriodMinutes: 15 });
 
   const load = async () => {
     setLoading(true);
@@ -45,61 +46,123 @@ export default function CampusAdminDashboardPage() {
         defaultCutoffMinutes: Number(winForm.defaultCutoffMinutes),
         gracePeriodMinutes: Number(winForm.gracePeriodMinutes),
       });
-      setWinForm({ name: '', startTime: '15:00', endTime: '15:20', defaultCutoffMinutes: 30, gracePeriodMinutes: 15 });
+      setWinForm({ name: '', startTime: '15:00', endTime: '15:20', defaultCutoffMinutes: 120, gracePeriodMinutes: 15 });
       load();
     } catch (err) {
       setError(err.message);
     }
   };
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <div className="max-w-5xl mx-auto p-4"><LoadingSpinner /></div>;
 
   return (
-    <div className="max-w-5xl mx-auto p-4 space-y-6">
-      <h1 className="text-xl font-bold text-slate-900">
-        Campus Admin — {overview?.campus?.name} ({overview?.campus?.code})
-      </h1>
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <div className="card-3d p-5 flex items-center gap-3">
+        <div className="w-11 h-11 rounded-xl bg-orange-100 text-swiggy-orange flex items-center justify-center shrink-0">
+          <Building2 className="w-6 h-6" />
+        </div>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900">
+            Campus Hub — {overview?.campus?.name} ({overview?.campus?.code})
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Configure authorised pickup points, break timetables, and verification domains.
+          </p>
+        </div>
+      </div>
+
       <ErrorBanner message={error} onRetry={load} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <h2 className="text-sm font-bold text-slate-800">Authorised Pickup Points</h2>
-          <ul className="divide-y divide-slate-100 text-xs">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="card-3d p-5 space-y-4">
+          <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-swiggy-orange" />
+            Authorised Pickup Points
+          </h2>
+          <div className="space-y-2.5">
             {overview?.pickupPoints?.map((p) => (
-              <li key={p.id} className="py-2 flex justify-between">
-                <span><strong>{p.name}</strong> — {p.locationDetails}</span>
-                <span className="text-slate-500">Cap: {p.maxConcurrentOrders}</span>
-              </li>
+              <div key={p.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center text-xs">
+                <div>
+                  <div className="font-bold text-slate-900">{p.name}</div>
+                  <div className="text-slate-500">{p.locationDetails}</div>
+                </div>
+                <span className="font-extrabold text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+                  Cap: {p.maxConcurrentOrders}
+                </span>
+              </div>
             ))}
-          </ul>
-          <form onSubmit={addPickupPoint} className="pt-2 border-t border-slate-100 space-y-2">
-            <input required placeholder="Counter Name" value={ppForm.name} onChange={(e) => setPpForm({ ...ppForm, name: e.target.value })} className="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
-            <input required placeholder="Location Details" value={ppForm.locationDetails} onChange={(e) => setPpForm({ ...ppForm, locationDetails: e.target.value })} className="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
-            <button type="submit" className="bg-swiggy-orange text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Add Pickup Point</button>
+          </div>
+          <form onSubmit={addPickupPoint} className="pt-3 border-t border-slate-200 space-y-2.5">
+            <input
+              required
+              placeholder="Counter Name"
+              value={ppForm.name}
+              onChange={(e) => setPpForm({ ...ppForm, name: e.target.value })}
+              className="input-3d"
+            />
+            <input
+              required
+              placeholder="Location Details"
+              value={ppForm.locationDetails}
+              onChange={(e) => setPpForm({ ...ppForm, locationDetails: e.target.value })}
+              className="input-3d"
+            />
+            <button type="submit" className="btn-3d-primary text-xs py-2.5 w-full">
+              <Plus className="w-4 h-4" />
+              Add Pickup Point
+            </button>
           </form>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <h2 className="text-sm font-bold text-slate-800">Collection Windows</h2>
-          <ul className="divide-y divide-slate-100 text-xs">
+        <div className="card-3d p-5 space-y-4">
+          <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-swiggy-orange" />
+            Collection Windows
+          </h2>
+          <div className="space-y-2.5">
             {overview?.collectionWindows?.map((w) => (
-              <li key={w.id} className="py-2 flex justify-between">
-                <span><strong>{w.name}</strong> ({w.startTime} – {w.endTime})</span>
-                <span className="text-slate-500">Cutoff: -{w.defaultCutoffMinutes}m</span>
-              </li>
+              <div key={w.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center text-xs">
+                <div>
+                  <div className="font-bold text-slate-900">{w.name}</div>
+                  <div className="text-slate-500">
+                    {w.startTime} – {w.endTime}
+                  </div>
+                </div>
+                <span className="font-extrabold text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+                  Cutoff: -{w.defaultCutoffMinutes}m
+                </span>
+              </div>
             ))}
-          </ul>
-          <form onSubmit={addWindow} className="pt-2 border-t border-slate-100 space-y-2">
-            <input required placeholder="Window Name (e.g. Afternoon Break)" value={winForm.name} onChange={(e) => setWinForm({ ...winForm, name: e.target.value })} className="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
-            <div className="flex gap-2">
-              <input type="time" value={winForm.startTime} onChange={(e) => setWinForm({ ...winForm, startTime: e.target.value })} className="border rounded-lg px-2 py-1.5 text-xs" />
-              <input type="time" value={winForm.endTime} onChange={(e) => setWinForm({ ...winForm, endTime: e.target.value })} className="border rounded-lg px-2 py-1.5 text-xs" />
+          </div>
+          <form onSubmit={addWindow} className="pt-3 border-t border-slate-200 space-y-2.5">
+            <input
+              required
+              placeholder="Window Name (e.g. Afternoon Break)"
+              value={winForm.name}
+              onChange={(e) => setWinForm({ ...winForm, name: e.target.value })}
+              className="input-3d"
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                type="time"
+                value={winForm.startTime}
+                onChange={(e) => setWinForm({ ...winForm, startTime: e.target.value })}
+                className="input-3d"
+              />
+              <input
+                type="time"
+                value={winForm.endTime}
+                onChange={(e) => setWinForm({ ...winForm, endTime: e.target.value })}
+                className="input-3d"
+              />
             </div>
-            <button type="submit" className="bg-swiggy-orange text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Add Window</button>
+            <button type="submit" className="btn-3d-primary text-xs py-2.5 w-full">
+              <Plus className="w-4 h-4" />
+              Add Collection Window
+            </button>
           </form>
         </div>
       </div>
     </div>
   );
 }
-
