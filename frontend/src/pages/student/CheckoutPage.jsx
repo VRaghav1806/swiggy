@@ -54,25 +54,25 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
-      <h1 className="text-2xl font-black text-slate-900">Checkout &amp; Slot Reservation</h1>
+      <h1 className="text-title-1">Checkout</h1>
       <ErrorBanner message={error} />
 
       <div className="card-3d p-6 space-y-4">
-        <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+        <div className="flex items-start justify-between border-b border-orange-100 pb-4">
           <div>
-            <div className="text-xs font-extrabold uppercase text-swiggy-orange">{slot.windowName}</div>
-            <div className="text-lg font-extrabold text-slate-900">{slot.restaurantName}</div>
-            <div className="text-xs text-slate-500 mt-0.5">Pickup: {slot.pickupPointName}</div>
+            <div className="text-xs font-heading font-bold uppercase text-[#EA580C]">{slot.windowName}</div>
+            <div className="text-title-2 text-lg">{slot.restaurantName}</div>
+            <div className="text-label-3 mt-0.5">{slot.pickupPointName}</div>
           </div>
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 text-xs font-heading font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
             <Lock className="w-3 h-3" />
-            Capacity Locked
+            Slot Hold
           </span>
         </div>
 
         <div className="space-y-2">
           {selectedItems.map((i) => (
-            <div key={i.menuItemId} className="flex justify-between text-sm font-medium text-slate-800">
+            <div key={i.menuItemId} className="flex justify-between text-sm font-medium text-[#7C2D12]">
               <span>
                 {i.name} × {i.quantity}
               </span>
@@ -81,42 +81,38 @@ export default function CheckoutPage() {
           ))}
         </div>
 
-        <div className="border-t border-slate-200 pt-3 flex justify-between items-center">
-          <span className="text-sm font-bold text-slate-600">Total Payable</span>
-          <span className="text-2xl font-black text-slate-900">₹{(totalPaise / 100).toFixed(2)}</span>
+        <div className="border-t border-orange-200 pt-3 flex justify-between items-center">
+          <span className="text-sm font-heading font-bold text-[#9A3412]">Total Payable</span>
+          <span className="font-display text-2xl font-extrabold text-[#EA580C]">₹{(totalPaise / 100).toFixed(2)}</span>
         </div>
       </div>
 
       {!pendingResult ? (
         <button onClick={handleReserve} disabled={loading} className="btn-3d-primary w-full py-3.5 text-sm">
-          {loading ? 'Acquiring 5-min Slot Hold...' : 'Reserve Slot & Proceed to Pay →'}
+          {loading ? 'Reserving' : 'Reserve & Pay'}
         </button>
       ) : (
-        <div className="card-3d bg-amber-50/90 border-amber-200 p-5 space-y-4">
-          <div>
-            <div className="text-sm font-extrabold text-amber-950">
-              Slot Hold Acquired (5m Timer) — {pendingResult.order.orderRef}
-            </div>
-            <p className="text-xs text-amber-800 mt-1">
-              Payment Simulator ({pendingResult.paymentSession?.gatewayOrderId}): Choose an outcome below.
-            </p>
+        <div className="card-3d-tint p-5 space-y-4 border-orange-300">
+          <div className="flex items-center justify-between">
+            <span className="text-title-2 text-sm">Payment Simulator</span>
+            <span className="text-code-4">{pendingResult.order.orderRef}</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => handleSimulatePayment(true)}
               disabled={loading}
-              className="btn-3d-emerald py-3 text-sm"
+              className="btn-3d-emerald py-3 text-xs sm:text-sm"
             >
               <CheckCircle2 className="w-4 h-4" />
-              Simulate Payment Success
+              Pay Success
             </button>
             <button
               onClick={() => handleSimulatePayment(false)}
               disabled={loading}
-              className="btn-3d-danger py-3 text-sm"
+              className="btn-3d-danger py-3 text-xs sm:text-sm"
             >
               <XCircle className="w-4 h-4" />
-              Simulate Failure
+              Pay Fail
             </button>
           </div>
         </div>
