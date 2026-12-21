@@ -8,5 +8,6 @@ public interface MealPlanTemplateRepository extends JpaRepository<MealPlanTempla
     List<MealPlanTemplate> findByStudentIdOrderByCollectionWindowIdAsc(Long studentId);
     List<MealPlanTemplate> findByIsActiveTrue();
     Optional<MealPlanTemplate> findByStudentIdAndCollectionWindowId(Long studentId, Long collectionWindowId);
+    long countByRestaurantIdAndIsActiveTrue(Long restaurantId);
 }
 
