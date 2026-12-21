@@ -43,15 +43,10 @@ export default function MonthlyBillPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
       <div className="card-3d p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900">Monthly Pay-As-You-Eat Statement</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Transparent monthly billing across all partnered kitchens — skipped days before cutoff are ₹0.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+        <h1 className="text-title-1">Monthly Meal Statement</h1>
+        <div className="flex items-center gap-2.5">
           <input
             type="month"
             value={month}
@@ -59,9 +54,9 @@ export default function MonthlyBillPage() {
             className="input-3d w-auto"
           />
           {bill?.status === 'OPEN' && (bill?.totalAmountPaise ?? 0) > 0 && (
-            <button onClick={handleSettle} disabled={settling} className="btn-3d-primary text-xs sm:text-sm shrink-0">
+            <button onClick={handleSettle} disabled={settling} className="btn-3d-primary text-xs sm:text-sm">
               <CreditCard className="w-4 h-4" />
-              {settling ? 'Paying...' : `Pay ₹${(bill.totalAmountPaise / 100).toFixed(2)}`}
+              {settling ? 'Paying' : `Pay ₹${(bill.totalAmountPaise / 100).toFixed(2)}`}
             </button>
           )}
         </div>
@@ -70,65 +65,65 @@ export default function MonthlyBillPage() {
       <ErrorBanner message={error} onRetry={load} />
 
       {loading ? (
-        <LoadingSpinner label="Calculating monthly meal statement..." />
+        <LoadingSpinner label="Loading statement" />
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="card-3d p-5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+              <div className="flex items-center justify-between text-xs font-heading font-bold text-[#9A3412]">
                 <span>Meals Taken</span>
-                <Utensils className="w-4 h-4 text-blue-600" />
+                <Utensils className="w-4 h-4 text-[#EA580C]" />
               </div>
-              <div className="text-3xl font-black text-slate-900">{bill?.mealsEatenCount ?? 0}</div>
+              <div className="font-display text-3xl font-extrabold text-[#7C2D12]">{bill?.mealsEatenCount ?? 0}</div>
             </div>
 
             <div className="card-3d p-5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-                <span>Days Skipped (₹0)</span>
-                <SkipForward className="w-4 h-4 text-slate-500" />
+              <div className="flex items-center justify-between text-xs font-heading font-bold text-[#9A3412]">
+                <span>Days Skipped</span>
+                <SkipForward className="w-4 h-4 text-[#EA580C]" />
               </div>
-              <div className="text-3xl font-black text-slate-900">{bill?.mealsSkippedCount ?? 0}</div>
+              <div className="font-display text-3xl font-extrabold text-[#7C2D12]">{bill?.mealsSkippedCount ?? 0}</div>
             </div>
 
-            <div className="card-3d p-5 space-y-1 bg-gradient-to-br from-emerald-50 to-white border-emerald-200">
-              <div className="flex items-center justify-between text-xs font-bold text-emerald-800">
-                <span>Saved by Skipping</span>
+            <div className="card-3d p-5 space-y-1 bg-emerald-50/70 border-emerald-200">
+              <div className="flex items-center justify-between text-xs font-heading font-bold text-emerald-800">
+                <span>Saved</span>
                 <PiggyBank className="w-4 h-4 text-emerald-600" />
               </div>
-              <div className="text-3xl font-black text-emerald-700">
+              <div className="font-display text-3xl font-extrabold text-emerald-700">
                 ₹{((bill?.savedAmountPaise ?? 0) / 100).toFixed(2)}
               </div>
             </div>
 
-            <div className="card-3d p-5 space-y-1 bg-gradient-to-br from-orange-50 to-white border-orange-200">
-              <div className="flex items-center justify-between text-xs font-bold text-orange-900">
-                <span>Monthly Total</span>
+            <div className="card-3d-tint p-5 space-y-1 border-orange-300">
+              <div className="flex items-center justify-between text-xs font-heading font-bold text-[#9A3412]">
+                <span>Total Payable</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] bg-white border border-orange-200">
                   {bill?.status}
                 </span>
               </div>
-              <div className="text-3xl font-black text-swiggy-orange">
+              <div className="font-display text-3xl font-extrabold text-[#EA580C]">
                 ₹{((bill?.totalAmountPaise ?? 0) / 100).toFixed(2)}
               </div>
             </div>
           </div>
 
           {bill?.status === 'PAID' && (
-            <div className="card-3d bg-emerald-50 border-emerald-200 p-4 flex items-center gap-3 text-emerald-900 text-sm font-bold">
+            <div className="card-3d bg-emerald-50 border-emerald-200 p-4 flex items-center gap-3 text-emerald-900 text-sm font-heading font-bold">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-              Monthly bill settled! Reference: <span className="font-mono">{bill.paymentReference}</span>
+              Bill Paid | <span className="font-mono">{bill.paymentReference}</span>
             </div>
           )}
 
           <div className="card-3d p-5 space-y-4">
-            <h2 className="text-base font-extrabold text-slate-900">Day-by-Day Meal Ledger</h2>
+            <h2 className="text-title-2">Meal Ledger</h2>
             {!bill?.entries?.length ? (
-              <EmptyState title="No meal entries recorded for this month" />
+              <EmptyState title="No entries for this month" />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-left text-xs font-bold uppercase text-slate-500">
+                    <tr className="border-b border-orange-200 text-left text-xs font-heading font-bold uppercase text-[#9A3412]">
                       <th className="py-3">Date</th>
                       <th className="py-3">Window</th>
                       <th className="py-3">Kitchen &amp; Meal</th>
@@ -136,21 +131,21 @@ export default function MonthlyBillPage() {
                       <th className="py-3 text-right">Billed</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-orange-100">
                     {bill.entries.map((e) => (
-                      <tr key={e.id} className="hover:bg-slate-50/80">
-                        <td className="py-3 font-bold text-slate-800 whitespace-nowrap">{e.slotDate}</td>
-                        <td className="py-3 text-xs font-semibold text-slate-600">{e.windowName}</td>
+                      <tr key={e.id} className="hover:bg-[#FFF7ED]/60">
+                        <td className="py-3 text-code-4 whitespace-nowrap">{e.slotDate}</td>
+                        <td className="py-3 text-xs font-heading font-bold text-[#9A3412]">{e.windowName}</td>
                         <td className="py-3">
-                          <div className="font-bold text-slate-900">
+                          <div className="font-heading font-bold text-[#7C2D12]">
                             {e.mealNameSnapshot} × {e.quantity}
                           </div>
-                          <div className="text-xs text-slate-500">{e.restaurantNameSnapshot}</div>
+                          <div className="text-xs text-[#7C4A2D]">{e.restaurantNameSnapshot}</div>
                         </td>
                         <td className="py-3">
                           <StatusBadge status={e.status} />
                         </td>
-                        <td className="py-3 text-right font-extrabold text-slate-900">
+                        <td className="py-3 text-right font-display font-extrabold text-[#7C2D12]">
                           {e.status === 'SKIPPED'
                             ? '₹0.00'
                             : `₹${((e.unitPricePaise * e.quantity) / 100).toFixed(2)}`}
