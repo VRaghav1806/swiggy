@@ -52,23 +52,23 @@ export default function QrScannerPage() {
         <div>
           <Link
             to="/pickup/queue"
-            className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-swiggy-orange mb-1"
+            className="inline-flex items-center gap-1 text-xs font-heading font-bold text-[#9A3412] hover:text-[#EA580C] mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Queue
+            Queue
           </Link>
-          <h1 className="text-xl font-black text-slate-900 flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-swiggy-orange" />
-            QR Handover Terminal
+          <h1 className="text-title-1 flex items-center gap-2">
+            <QrCode className="w-5 h-5 text-[#EA580C]" />
+            QR Scanner
           </h1>
         </div>
       </div>
 
       {result && (
         <div className="card-3d bg-emerald-50 border-emerald-300 p-5 space-y-2">
-          <div className="flex items-center gap-2 text-emerald-900 font-extrabold text-base">
+          <div className="flex items-center gap-2 text-emerald-900 font-heading font-bold text-base">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-            Verified &amp; Collected — {result.orderRef}
+            Verified | <span className="font-mono">{result.orderRef}</span>
           </div>
           <ul className="text-xs font-semibold text-emerald-900 list-disc pl-6 space-y-1">
             {result.items?.map((i) => (
@@ -81,7 +81,7 @@ export default function QrScannerPage() {
       )}
 
       {error && (
-        <div className="card-3d bg-rose-50 border-rose-300 p-4 flex items-center gap-2.5 text-rose-900 text-sm font-bold">
+        <div className="card-3d bg-rose-50 border-rose-300 p-4 flex items-center gap-2.5 text-rose-900 text-sm font-heading font-bold">
           <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
           {error}
         </div>
@@ -92,12 +92,14 @@ export default function QrScannerPage() {
       </div>
 
       <form onSubmit={handleManualSubmit} className="card-3d p-5 space-y-3">
-        <label className="block text-xs font-bold text-slate-700">Manual Token Fallback (Demo: DEMO_QR_TOKEN_BS_1001)</label>
+        <label className="block text-xs font-heading font-bold text-[#7C2D12]">
+          Token Input (Demo: <span className="font-mono text-[#EA580C]">DEMO_QR_TOKEN_BS_1001</span>)
+        </label>
         <div className="flex flex-col sm:flex-row gap-2.5">
           <input
             value={manualToken}
             onChange={(e) => setManualToken(e.target.value)}
-            placeholder="Paste student pickup token..."
+            placeholder="Pickup token"
             className="input-3d font-mono flex-1"
           />
           <button type="submit" className="btn-3d-primary text-sm px-5 shrink-0">
