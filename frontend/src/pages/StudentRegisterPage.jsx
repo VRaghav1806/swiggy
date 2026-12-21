@@ -53,16 +53,16 @@ export default function StudentRegisterPage() {
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
       <div className="w-full max-w-lg card-3d p-6 sm:p-8 space-y-5">
-        <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-orange-100 text-swiggy-orange flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-6 h-6" />
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FFEDD5] text-[#EA580C] flex items-center justify-center shrink-0 border border-orange-200">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <h1 className="text-title-1">Campus Registration</h1>
           </div>
-          <div>
-            <h1 className="text-xl font-extrabold text-slate-900">Student Campus Verification</h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Verify with your college email domain (e.g. @iitb.ac.in) or campus access code.
-            </p>
-          </div>
+          <Link to="/login" className="text-xs font-heading font-bold text-[#EA580C] hover:underline">
+            Sign In
+          </Link>
         </div>
 
         <ErrorBanner message={error} />
@@ -70,7 +70,7 @@ export default function StudentRegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1">Full Name</label>
               <input
                 required
                 value={form.fullName}
@@ -80,7 +80,7 @@ export default function StudentRegisterPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Phone</label>
+              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1">Phone</label>
               <input
                 required
                 value={form.phone}
@@ -92,7 +92,7 @@ export default function StudentRegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Campus / PG Hub</label>
+            <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1">Campus Hub</label>
             <select
               required
               value={form.campusId}
@@ -110,7 +110,7 @@ export default function StudentRegisterPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Email</label>
+              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1">Email</label>
               <input
                 type="email"
                 required
@@ -121,7 +121,7 @@ export default function StudentRegisterPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+              <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1">Password</label>
               <input
                 type="password"
                 required
@@ -135,28 +135,19 @@ export default function StudentRegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Campus Access Code (if using personal email)
-            </label>
+            <label className="block text-xs font-heading font-bold text-[#7C2D12] mb-1">Campus Access Code</label>
             <input
               value={form.accessCode}
               onChange={(e) => setForm({ ...form, accessCode: e.target.value })}
-              placeholder="e.g. IITB2026"
+              placeholder="IITB2026"
               className="input-3d"
             />
           </div>
 
           <button type="submit" disabled={submitting} className="btn-3d-primary w-full py-3 text-sm">
-            {submitting ? 'Verifying & Registering...' : 'Verify Campus & Create Account'}
+            {submitting ? 'Verifying' : 'Verify & Register'}
           </button>
         </form>
-
-        <p className="text-center text-xs text-slate-600">
-          Already verified?{' '}
-          <Link to="/login" className="text-swiggy-orange font-bold hover:underline">
-            Sign in here
-          </Link>
-        </p>
       </div>
     </div>
   );
