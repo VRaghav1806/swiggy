@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { restaurantApi } from '../../api/endpoints';
 import { ErrorBanner, LoadingSpinner } from '../../components/UiStates';
 
@@ -58,53 +59,61 @@ export default function BreakMenuManagePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 space-y-6">
-      <h1 className="text-xl font-bold text-slate-900">Break Menu Management</h1>
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+      <div className="card-3d p-5">
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900">Break Menu Management</h1>
+        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          Publish quick-prep, clearly priced meals for daily tie-ups and campus break windows.
+        </p>
+      </div>
+
       <ErrorBanner message={error} onRetry={load} />
 
-      <form onSubmit={handleCreate} className="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Meal Name</label>
+      <form onSubmit={handleCreate} className="card-3d p-5 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+        <div className="sm:col-span-3">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">Meal Name</label>
           <input
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            className="input-3d"
             placeholder="Paneer Roll"
           />
         </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+        <div className="sm:col-span-4">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">Description</label>
           <input
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            className="input-3d"
             placeholder="Quick takeaway wrap"
           />
         </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Price (₹)</label>
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">Price (₹)</label>
           <input
             type="number"
             required
             min="10"
             value={form.priceRupees}
             onChange={(e) => setForm({ ...form, priceRupees: e.target.value })}
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            className="input-3d"
             placeholder="99"
           />
         </div>
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-1.5 text-xs font-medium">
+        <div className="sm:col-span-3 flex items-center gap-3">
+          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
             <input
               type="checkbox"
               checked={form.isVeg}
               onChange={(e) => setForm({ ...form, isVeg: e.target.checked })}
+              className="w-4 h-4 accent-swiggy-orange"
             />
             Veg
           </label>
-          <button type="submit" className="flex-1 bg-swiggy-orange text-white font-semibold py-2 px-3 rounded-lg text-sm">
-            Add Item
+          <button type="submit" className="btn-3d-primary flex-1 text-xs py-2.5">
+            <Plus className="w-4 h-4" />
+            Add Meal
           </button>
         </div>
       </form>
@@ -112,21 +121,30 @@ export default function BreakMenuManagePage() {
       {loading ? (
         <LoadingSpinner />
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+        <div className="grid grid-cols-1 gap-3">
           {items.map((item) => (
-            <div key={item.id} className="p-4 flex items-center justify-between">
-              <div>
-                <div className="font-semibold text-sm text-slate-900">
-                  {item.name} ({item.veg ? 'Veg' : 'Non-Veg'})
+            <div key={item.id} className="card-3d p-4 flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-3.5 h-3.5 rounded-sm border-2 flex items-center justify-center ${
+                      item.veg ? 'border-emerald-600' : 'border-rose-600'
+                    }`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${item.veg ? 'bg-emerald-600' : 'bg-rose-600'}`} />
+                  </span>
+                  <span className="font-extrabold text-base text-slate-900">{item.name}</span>
                 </div>
                 <div className="text-xs text-slate-500">{item.description}</div>
               </div>
-              <div className="flex items-center gap-4">
-                <span className="font-bold text-sm">₹{(item.pricePaise / 100).toFixed(2)}</span>
+              <div className="flex items-center gap-4 shrink-0">
+                <span className="font-black text-base text-slate-900">₹{(item.pricePaise / 100).toFixed(2)}</span>
                 <button
                   onClick={() => toggleAvailability(item)}
-                  className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                    item.available ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                  className={`text-xs font-bold px-3.5 py-1.5 rounded-xl border-b-2 transition ${
+                    item.available
+                      ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                      : 'bg-slate-200 text-slate-700 border-slate-300'
                   }`}
                 >
                   {item.available ? 'Available' : 'Paused'}
@@ -139,4 +157,3 @@ export default function BreakMenuManagePage() {
     </div>
   );
 }
-
