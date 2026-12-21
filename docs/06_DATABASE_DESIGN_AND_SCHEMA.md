@@ -222,3 +222,12 @@ erDiagram
 - `idx_orders_pending_expiry` on `orders(status, hold_expires_at)` WHERE `status = 'PENDING_PAYMENT'`
 - `idx_pickup_passes_token_hash` on `pickup_passes(token_hash)`
 
+---
+
+## 4. V2 Extension: Daily Kitchen Tie-Up & Monthly Billing (`V2__meal_plans_and_monthly_billing.sql`)
+
+- **`orders.billing_mode`:** `PREPAID` (one-off break orders) or `MONTHLY_TIEUP` (daily scheduled tie-up orders billed monthly).
+- **`meal_plan_templates`:** Recurring per-window student preferences (`student_id`, `collection_window_id`, `restaurant_id`, `pickup_point_id`, `break_menu_item_id`, `quantity`, `is_active`).
+- **`daily_meal_entries`:** Materialized daily entries (`SCHEDULED`, `SWAPPED`, `SKIPPED`, `COLLECTED`, `MISSED_COLLECTION`, `CANCELLED`) linked to `orders(id)`. Skipped/cancelled entries before cutoff bill `₹0`.
+- **`monthly_bills`:** Consolidated monthly statement per `(student_id, billing_month)` tracking `meals_eaten_count`, `meals_skipped_count`, `total_amount_paise`, `saved_amount_paise`, and `status` (`OPEN` / `PAID`).
+
