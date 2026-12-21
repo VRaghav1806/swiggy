@@ -3,6 +3,7 @@ package com.swiggy.breaksure.restaurant;
 import com.swiggy.breaksure.auth.UserPrincipal;
 import com.swiggy.breaksure.common.ApiResponse;
 import com.swiggy.breaksure.common.BreakSureException;
+import com.swiggy.breaksure.mealplan.MealPlanTemplateRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -21,12 +22,23 @@ public class RestaurantController {
 
     private final RestaurantRepository restaurantRepository;
     private final BreakMenuItemRepository menuItemRepository;
+    private final MealPlanTemplateRepository templateRepository;
 
     public RestaurantController(
             RestaurantRepository restaurantRepository,
-            BreakMenuItemRepository menuItemRepository) {
+            BreakMenuItemRepository menuItemRepository,
+            MealPlanTemplateRepository templateRepository) {
         this.restaurantRepository = restaurantRepository;
         this.menuItemRepository = menuItemRepository;
+        this.templateRepository = templateRepository;
+    }
+
+    public record TieUpStatsDto(long activeSubscribersCount) {}
+
+    @GetMapping("/tieup-stats")
+    public ApiResponse<TieUpStatsDto> getTieUpStats(@AuthenticationPrincipal UserPrincipal principal) {
+        Restaurant r = getOwnedRestaurant(principal.userId());
+        return ApiResponse.ok(new TieUpStatsDto(templateRepository.countByRestaurantIdAndIsActiveTrue(r.getId())));
     }
 
     public record MenuItemRequest(
