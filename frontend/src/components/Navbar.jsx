@@ -80,33 +80,27 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)]">
+      <header className="bg-white/95 backdrop-blur-md border-b border-orange-200/80 sticky top-0 z-40 shadow-[0_4px_20px_-8px_rgba(194,65,12,0.12)]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FC8019] to-[#EA580C] text-white flex items-center justify-center shadow-[0_6px_14px_-3px_rgba(252,128,25,0.5)] border-b-2 border-orange-800/50 group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FC8019] to-[#EA580C] text-white flex items-center justify-center shadow-[0_6px_14px_-3px_rgba(234,88,12,0.45)] border-b-2 border-[#9A3412] group-hover:scale-105 transition-transform">
                 <UtensilsCrossed className="w-5 h-5" />
               </div>
-              <div className="leading-tight">
-                <div className="font-extrabold text-base tracking-tight text-slate-900">
-                  Swiggy <span className="text-swiggy-orange">BreakSure</span>
-                </div>
-                <div className="text-[11px] font-medium text-slate-500 hidden sm:block">
-                  Campus Meal Tie-Up &amp; QR Pickup
-                </div>
+              <div className="font-display font-extrabold text-base tracking-tight text-[#7C2D12]">
+                Swiggy <span className="text-[#EA580C]">BreakSure</span>
               </div>
             </Link>
 
             {isDemo && user && (
-              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                Offline Demo
+              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-heading font-bold bg-[#FFF7ED] text-[#9A3412] border border-orange-200">
+                Demo Mode
               </span>
             )}
           </div>
 
-          {/* Desktop Navigation Pills */}
           {user && (
-            <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/70">
+            <nav className="hidden md:flex items-center gap-1 bg-[#FFF7ED] p-1 rounded-2xl border border-orange-200/80">
               {items.map((item) => {
                 const Icon = item.icon;
                 const active = location.pathname.startsWith(item.to);
@@ -114,10 +108,10 @@ export default function Navbar() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold transition-all ${
                       active
-                        ? 'bg-white text-swiggy-orange shadow-[0_3px_10px_-2px_rgba(15,23,42,0.12)]'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                        ? 'bg-gradient-to-b from-[#FC8019] to-[#EA580C] text-white shadow-sm'
+                        : 'text-[#9A3412] hover:bg-orange-100/70'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -128,31 +122,23 @@ export default function Navbar() {
             </nav>
           )}
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {installPrompt && (
-              <button
-                onClick={handleInstall}
-                className="btn-3d-primary text-xs py-1.5 px-3"
-                title="Install BreakSure as an App"
-              >
+              <button onClick={handleInstall} className="btn-3d-primary text-xs py-1.5 px-3">
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Install App</span>
+                <span className="hidden sm:inline">Install</span>
               </button>
             )}
 
             {user && (
               <>
                 <div className="hidden lg:flex flex-col text-right leading-tight pr-1">
-                  <span className="text-xs font-bold text-slate-800">{user.fullName}</span>
-                  <span className="text-[11px] font-medium text-slate-500">
-                    {user.campusName ? `${user.campusName} • ` : ''}
-                    {user.role.replaceAll('_', ' ')}
+                  <span className="text-xs font-heading font-bold text-[#7C2D12]">{user.fullName}</span>
+                  <span className="text-[11px] font-medium text-[#9A3412]/80">
+                    {user.campusName || user.role.replaceAll('_', ' ')}
                   </span>
                 </div>
-                <button
-                  onClick={handleLogout}
-                  className="btn-3d-outline text-xs py-2 px-3 text-slate-700 hover:text-rose-600"
-                >
+                <button onClick={handleLogout} className="btn-3d-outline text-xs py-2 px-3">
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Logout</span>
                 </button>
@@ -162,9 +148,8 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Native-App Bottom Tab Bar */}
       {user && items.length > 0 && (
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200 shadow-[0_-8px_24px_-6px_rgba(15,23,42,0.12)] pb-safe">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-orange-200 shadow-[0_-8px_24px_-6px_rgba(194,65,12,0.12)] pb-safe">
           <div className="flex items-center justify-around px-2 pt-2">
             {items.map((item) => {
               const Icon = item.icon;
@@ -173,18 +158,14 @@ export default function Navbar() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl min-w-[64px] transition-all ${
-                    active ? 'text-swiggy-orange' : 'text-slate-500 hover:text-slate-800'
+                  className={`flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl min-w-[64px] transition-all ${
+                    active ? 'text-[#EA580C]' : 'text-[#7C4A2D] hover:text-[#9A3412]'
                   }`}
                 >
-                  <div
-                    className={`p-1.5 rounded-xl transition-all ${
-                      active ? 'bg-orange-50 shadow-inner' : ''
-                    }`}
-                  >
+                  <div className={`p-1.5 rounded-xl ${active ? 'bg-[#FFF7ED] border border-orange-200' : ''}`}>
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] font-bold tracking-tight">{item.label}</span>
+                  <span className="text-[10px] font-heading font-bold tracking-tight">{item.label}</span>
                 </Link>
               );
             })}
