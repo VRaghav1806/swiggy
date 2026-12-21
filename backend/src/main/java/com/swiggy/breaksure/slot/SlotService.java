@@ -100,7 +100,12 @@ public class SlotService {
     }
 
     public List<SlotViewDto> getCampusSlots(Long campusId, LocalDate date) {
-        return enrichSlots(slotRepository.findByCampusIdAndSlotDateOrderByWindowStartAtAsc(campusId, date));
+        List<SlotInstance> slots = slotRepository.findByCampusIdAndSlotDateOrderByWindowStartAtAsc(campusId, date);
+        if (slots.isEmpty() && !date.isBefore(LocalDate.now())) {
+            generateSlotsForDate(date);
+            slots = slotRepository.findByCampusIdAndSlotDateOrderByWindowStartAtAsc(campusId, date);
+        }
+        return enrichSlots(slots);
     }
 
     public List<SlotViewDto> getRestaurantSlots(Long restaurantId, LocalDate date) {
