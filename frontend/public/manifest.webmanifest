@@ -1,0 +1,19 @@
+{
+  "name": "Swiggy BreakSure",
+  "short_name": "BreakSure",
+  "description": "Daily campus kitchen tie-up, break meal slots, QR handover & pay-as-you-eat monthly billing.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#FC8019",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
