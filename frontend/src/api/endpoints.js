@@ -45,6 +45,7 @@ export const mealPlanApi = {
 
 export const restaurantApi = {
   getMenu: () => (isDemo() ? mockApi.getOwnMenu() : axiosClient.get('/restaurant/menu')),
+  getTieUpStats: () => (isDemo() ? mockApi.getTieUpStats() : axiosClient.get('/restaurant/tieup-stats')),
   createMenuItem: (data) => (isDemo() ? mockApi.createMenuItem(data) : axiosClient.post('/restaurant/menu', data)),
   updateMenuItem: (id, data) => (isDemo() ? mockApi.updateMenuItem(id, data) : axiosClient.put(`/restaurant/menu/${id}`, data)),
   getSlots: (date) => (isDemo() ? mockApi.getSlots() : axiosClient.get('/restaurant/slots', { params: { date } })),
@@ -82,4 +83,6 @@ export const swiggyAdminApi = {
   serviceRecovery: (orderId, reason) =>
     isDemo() ? mockApi.cancelOrder(orderId) : axiosClient.post(`/admin/orders/${orderId}/service-recovery`, { reason }),
   getPilotMetrics: () => (isDemo() ? mockApi.getPilotMetrics() : axiosClient.get('/admin/reports/pilot-metrics')),
+  getKitchenPayouts: (month) =>
+    isDemo() ? mockApi.getKitchenPayouts() : axiosClient.get('/admin/reports/kitchen-payouts', { params: { month } }),
 };
