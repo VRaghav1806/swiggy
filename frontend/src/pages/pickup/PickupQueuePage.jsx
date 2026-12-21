@@ -39,16 +39,11 @@ export default function PickupQueuePage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
-      <div className="card-3d p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900">Pickup Counter Queue</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Check in arriving kitchen batches and scan student QR passes during the break.
-          </p>
-        </div>
+      <div className="card-3d p-5 flex items-center justify-between gap-4">
+        <h1 className="text-title-1">Counter Queue</h1>
         <Link to="/pickup/scan" className="btn-3d-primary text-xs sm:text-sm">
           <QrCode className="w-4 h-4" />
-          Open QR Scanner
+          QR Scanner
         </Link>
       </div>
 
@@ -57,24 +52,24 @@ export default function PickupQueuePage() {
       {loading ? (
         <LoadingSpinner />
       ) : orders.length === 0 ? (
-        <EmptyState title="No orders assigned to your pickup point yet" />
+        <EmptyState title="No orders at counter" />
       ) : (
         <div className="grid grid-cols-1 gap-3.5">
           {orders.map((o) => (
             <div key={o.id} className="card-3d p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-black text-base text-slate-900">{o.orderRef}</span>
+                  <span className="text-code-4 text-sm">{o.orderRef}</span>
                   <StatusBadge status={o.status} />
                 </div>
-                <div className="text-xs text-slate-600">
+                <div className="text-label-3 text-xs">
                   {o.items?.map((i) => `${i.itemNameSnapshot} × ${i.quantity}`).join(', ')}
                 </div>
               </div>
               {o.status === 'DISPATCHED' && (
                 <button onClick={() => handleArrive(o.id)} className="btn-3d-emerald text-xs py-2">
                   <CheckCircle className="w-4 h-4" />
-                  Mark Ready for Collection
+                  Mark Ready
                 </button>
               )}
             </div>
