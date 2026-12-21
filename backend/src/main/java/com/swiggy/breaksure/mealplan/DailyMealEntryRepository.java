@@ -11,5 +11,6 @@ public interface DailyMealEntryRepository extends JpaRepository<DailyMealEntry, 
             Long studentId, LocalDate from, LocalDate to);
     Optional<DailyMealEntry> findByStudentIdAndSlotDateAndCollectionWindowId(
             Long studentId, LocalDate slotDate, Long collectionWindowId);
+    Optional<DailyMealEntry> findByOrderId(Long orderId);
 }
 
