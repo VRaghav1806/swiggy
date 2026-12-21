@@ -225,10 +225,11 @@ class BreakSureCoreFlowIntegrationTest {
         assertEquals("SCHEDULED", daily.get(0).status());
         assertEquals(10000, daily.get(0).totalPaise());
 
-        // Monthly bill shows ₹100 before skipping
+        // Monthly bill shows ₹100 before skipping and includes windowName
         var billBefore = mealPlanService.getMonthlyBill(studentUser.getId(), java.time.YearMonth.from(slot.getSlotDate()));
         assertEquals(1, billBefore.mealsEatenCount());
         assertEquals(10000, billBefore.totalAmountPaise());
+        assertEquals("Lunch", billBefore.entries().get(0).windowName());
 
         // Skip today before cutoff -> ₹0 charged, capacity released
         var skipped = mealPlanService.skipDailyMeal(studentUser.getId(), daily.get(0).id());
