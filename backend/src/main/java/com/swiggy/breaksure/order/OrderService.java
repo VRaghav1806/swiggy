@@ -5,6 +5,7 @@ import com.swiggy.breaksure.auth.StudentRepository;
 import com.swiggy.breaksure.campus.PickupPoint;
 import com.swiggy.breaksure.campus.PickupPointRepository;
 import com.swiggy.breaksure.common.BreakSureException;
+import com.swiggy.breaksure.mealplan.DailyMealEntryRepository;
 import com.swiggy.breaksure.payment.PaymentService;
 import com.swiggy.breaksure.qr.QrService;
 import com.swiggy.breaksure.restaurant.*;
@@ -34,6 +35,7 @@ public class OrderService {
     private final PickupPointRepository pickupPointRepository;
     private final PaymentService paymentService;
     private final QrService qrService;
+    private final DailyMealEntryRepository dailyMealEntryRepository;
 
     @Value("${breaksure.order.hold-ttl-minutes:5}")
     private int holdTtlMinutes;
@@ -51,7 +53,8 @@ public class OrderService {
             RestaurantRepository restaurantRepository,
             PickupPointRepository pickupPointRepository,
             PaymentService paymentService,
-            QrService qrService) {
+            QrService qrService,
+            DailyMealEntryRepository dailyMealEntryRepository) {
         this.orderRepository = orderRepository;
         this.historyRepository = historyRepository;
         this.transitionValidator = transitionValidator;
@@ -62,6 +65,7 @@ public class OrderService {
         this.pickupPointRepository = pickupPointRepository;
         this.paymentService = paymentService;
         this.qrService = qrService;
+        this.dailyMealEntryRepository = dailyMealEntryRepository;
     }
 
     public record OrderItemInput(Long menuItemId, int quantity) {}
@@ -185,6 +189,11 @@ public class OrderService {
         order.setStatus(OrderStatus.REFUNDED);
         orderRepository.save(order);
 
+        dailyMealEntryRepository.findByOrderId(order.getId()).ifPresent(entry -> {
+            entry.setStatus("CANCELLED");
+            dailyMealEntryRepository.save(entry);
+        });
+
         historyRepository.save(new OrderStatusHistory(order.getId(), prev, OrderStatus.CANCELLED, userId, "Student cancelled"));
         historyRepository.save(new OrderStatusHistory(order.getId(), OrderStatus.CANCELLED, OrderStatus.REFUNDED, null, "Auto-refunded"));
         return order;
@@ -204,6 +213,11 @@ public class OrderService {
         paymentService.markRefunded(order.getId());
         order.setStatus(OrderStatus.REFUNDED);
         orderRepository.save(order);
+
+        dailyMealEntryRepository.findByOrderId(order.getId()).ifPresent(entry -> {
+            entry.setStatus("CANCELLED");
+            dailyMealEntryRepository.save(entry);
+        });
 
         historyRepository.save(new OrderStatusHistory(order.getId(), prev, OrderStatus.CANCELLED, adminUserId, reason));
         historyRepository.save(new OrderStatusHistory(order.getId(), OrderStatus.CANCELLED, OrderStatus.REFUNDED, adminUserId, "Service recovery refund"));
