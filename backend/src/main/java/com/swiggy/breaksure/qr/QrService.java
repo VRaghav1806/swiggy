@@ -1,6 +1,7 @@
 package com.swiggy.breaksure.qr;
 
 import com.swiggy.breaksure.common.BreakSureException;
+import com.swiggy.breaksure.mealplan.DailyMealEntryRepository;
 import com.swiggy.breaksure.order.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ public class QrService {
     private final OrderRepository orderRepository;
     private final OrderStatusHistoryRepository historyRepository;
     private final OrderStateTransitionValidator transitionValidator;
+    private final DailyMealEntryRepository dailyMealEntryRepository;
     private final SecureRandom secureRandom = new SecureRandom();
     private final SecretKeySpec aesKey;
 
@@ -31,11 +33,13 @@ public class QrService {
             OrderRepository orderRepository,
             OrderStatusHistoryRepository historyRepository,
             OrderStateTransitionValidator transitionValidator,
+            DailyMealEntryRepository dailyMealEntryRepository,
             @Value("${breaksure.qr.encryption-secret}") String secret) {
         this.passRepository = passRepository;
         this.orderRepository = orderRepository;
         this.historyRepository = historyRepository;
         this.transitionValidator = transitionValidator;
+        this.dailyMealEntryRepository = dailyMealEntryRepository;
         byte[] keyBytes = new byte[16];
         byte[] raw = secret.getBytes(StandardCharsets.UTF_8);
         System.arraycopy(raw, 0, keyBytes, 0, Math.min(raw.length, 16));
@@ -116,6 +120,10 @@ public class QrService {
         transitionValidator.validate(previous, OrderStatus.COLLECTED);
         order.setStatus(OrderStatus.COLLECTED);
         orderRepository.save(order);
+        dailyMealEntryRepository.findByOrderId(order.getId()).ifPresent(entry -> {
+            entry.setStatus("COLLECTED");
+            dailyMealEntryRepository.save(entry);
+        });
         historyRepository.save(new OrderStatusHistory(
                 order.getId(), previous, OrderStatus.COLLECTED, staffUserId, "Collected via QR scan"));
 
