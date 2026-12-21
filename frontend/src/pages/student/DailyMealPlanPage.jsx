@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Repeat, SkipForward, RefreshCw, QrCode, Receipt } from 'lucide-react';
+import {
+  CalendarDays,
+  Clock,
+  Plus,
+  QrCode,
+  Receipt,
+  RefreshCw,
+  Repeat,
+  SkipForward,
+  Store,
+} from 'lucide-react';
 import { mealPlanApi, studentApi } from '../../api/endpoints';
 import StatusBadge from '../../components/StatusBadge';
 import { EmptyState, ErrorBanner, LoadingSpinner } from '../../components/UiStates';
@@ -16,8 +26,7 @@ export default function DailyMealPlanPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Modal state for swapping a day's meal OR adding/updating a recurring template
-  const [pickerMode, setPickerMode] = useState(null); // { type: 'SWAP', entry } or { type: 'TEMPLATE' }
+  const [pickerMode, setPickerMode] = useState(null);
   const [selectedSlotId, setSelectedSlotId] = useState('');
   const [menuItems, setMenuItems] = useState([]);
   const [selectedMenuItemId, setSelectedMenuItemId] = useState('');
@@ -111,150 +120,194 @@ export default function DailyMealPlanPage() {
     }
   };
 
+  const activeCount = dailyMeals.filter((m) => m.status !== 'SKIPPED').length;
+  const dailyTotalPaise = dailyMeals.reduce((sum, m) => sum + (m.status === 'SKIPPED' ? 0 : m.totalPaise), 0);
+
   return (
-    <div className="max-w-5xl mx-auto p-4 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Daily Kitchen Tie-Up &amp; Meal Plan</h1>
-          <p className="text-xs text-slate-500">
-            Set your default daily meals. Skip or swap 1–3 hours before meal time — pay only for what you eat at month end.
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      {/* 3D Hero Header Banner */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#1C1C1C] via-slate-900 to-slate-800 text-white p-6 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.45)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-[11px] font-bold">
+            Daily Kitchen Tie-Up • Pay-As-You-Eat
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Your Daily Meal Schedule</h1>
+          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
+            Meals auto-schedule from your partnered kitchens. Skip for ₹0 or switch dishes 1–3 hours before meal time.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/student/monthly-bill"
-            className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-lg"
-          >
-            <Receipt className="w-3.5 h-3.5" />
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/student/monthly-bill" className="btn-3d-outline bg-white/95 text-slate-900 text-xs sm:text-sm">
+            <Receipt className="w-4 h-4 text-swiggy-orange" />
             Monthly Bill
           </Link>
-          <button
-            onClick={openTemplateModal}
-            className="bg-swiggy-orange hover:bg-orange-600 text-white text-xs font-semibold px-3 py-2 rounded-lg"
-          >
-            + Set Default Meal Tie-Up
+          <button onClick={openTemplateModal} className="btn-3d-primary text-xs sm:text-sm">
+            <Plus className="w-4 h-4" />
+            Set Default Meal Tie-Up
           </button>
         </div>
       </div>
 
       <ErrorBanner message={error} onRetry={loadAll} />
 
-      {/* Daily Schedule */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <CalendarDays className="w-4 h-4 text-swiggy-orange" />
-            Daily Meal Schedule
-          </h2>
-          <div className="flex gap-2">
+      {/* Date Bar + Summary Strip */}
+      <div className="card-3d p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <CalendarDays className="w-5 h-5 text-swiggy-orange" />
+          <span className="text-sm font-bold text-slate-800">Schedule Date:</span>
+          <div className="flex gap-2 ml-2">
             <button
               onClick={() => setDate(today)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold border ${
-                date === today ? 'bg-swiggy-orange text-white border-swiggy-orange' : 'bg-white text-slate-700'
-              }`}
+              className={date === today ? 'btn-3d-primary py-1.5 px-3.5 text-xs' : 'btn-3d-outline py-1.5 px-3.5 text-xs'}
             >
               Today ({today})
             </button>
             <button
               onClick={() => setDate(tomorrow)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold border ${
-                date === tomorrow ? 'bg-swiggy-orange text-white border-swiggy-orange' : 'bg-white text-slate-700'
-              }`}
+              className={
+                date === tomorrow ? 'btn-3d-primary py-1.5 px-3.5 text-xs' : 'btn-3d-outline py-1.5 px-3.5 text-xs'
+              }
             >
               Tomorrow ({tomorrow})
             </button>
           </div>
         </div>
 
-        {loading ? (
-          <LoadingSpinner label="Loading your daily meal schedule..." />
-        ) : dailyMeals.length === 0 ? (
-          <EmptyState
-            title="No daily meals scheduled for this day"
-            description="Click '+ Set Default Meal Tie-Up' above to auto-schedule your daily lunch or dinner."
-          />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {dailyMeals.map((m) => {
-              const skipped = m.status === 'SKIPPED';
-              return (
-                <div key={m.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-xs font-bold uppercase text-swiggy-orange">{m.windowName}</span>
-                      <h3 className="text-base font-bold text-slate-900">
-                        {m.mealName} × {m.quantity}
-                      </h3>
-                      <p className="text-xs text-slate-500">Kitchen: {m.restaurantName}</p>
-                    </div>
-                    <div className="text-right space-y-1">
-                      <StatusBadge status={m.status} />
-                      <div className="text-sm font-bold text-slate-900">
-                        {skipped ? '₹0.00 (Skipped)' : `₹${(m.totalPaise / 100).toFixed(2)}`}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="text-xs text-slate-500">
-                    Modify/Skip cutoff: {new Date(m.orderCutoffAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {m.canModify && !skipped && (
-                      <>
-                        <button
-                          onClick={() => openSwapModal(m)}
-                          className="inline-flex items-center gap-1 border border-slate-300 hover:bg-slate-50 text-xs font-semibold px-3 py-1.5 rounded-lg"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          Change Meal / Kitchen
-                        </button>
-                        <button
-                          onClick={() => handleSkip(m.id)}
-                          className="inline-flex items-center gap-1 border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold px-3 py-1.5 rounded-lg"
-                        >
-                          <SkipForward className="w-3.5 h-3.5" />
-                          Skip Today (₹0)
-                        </button>
-                      </>
-                    )}
-                    {m.orderId && !skipped && (
-                      <Link
-                        to={`/student/orders/${m.orderId}`}
-                        className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3 py-1.5 rounded-lg ml-auto"
-                      >
-                        <QrCode className="w-3.5 h-3.5" />
-                        QR Pass
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+        <div className="flex items-center gap-4 text-xs">
+          <div className="bg-slate-100 rounded-xl px-3 py-1.5 font-semibold text-slate-700">
+            Active Meals: <strong className="text-slate-900">{activeCount}</strong>
           </div>
-        )}
+          <div className="bg-orange-50 border border-orange-200 rounded-xl px-3 py-1.5 font-semibold text-orange-900">
+            Day Total: <strong className="text-swiggy-orange">₹{(dailyTotalPaise / 100).toFixed(2)}</strong>
+          </div>
+        </div>
       </div>
 
+      {/* Meal Cards Grid */}
+      {loading ? (
+        <LoadingSpinner label="Loading your daily meal schedule..." />
+      ) : dailyMeals.length === 0 ? (
+        <EmptyState
+          title="No daily meals scheduled for this day"
+          description="Set a default kitchen tie-up once so your lunch or dinner schedules automatically every day."
+          action={
+            <button onClick={openTemplateModal} className="btn-3d-primary text-xs">
+              <Plus className="w-4 h-4" />
+              Set Default Meal Tie-Up
+            </button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {dailyMeals.map((m) => {
+            const skipped = m.status === 'SKIPPED';
+            return (
+              <div
+                key={m.id}
+                className={`card-3d-interactive p-5 flex flex-col justify-between gap-4 ${
+                  skipped ? 'opacity-80 bg-slate-50/70' : ''
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-swiggy-orange bg-orange-50 px-2.5 py-0.5 rounded-md border border-orange-100">
+                      {m.windowName}
+                    </span>
+                    <h3 className="text-lg font-extrabold text-slate-900">
+                      {m.mealName} <span className="text-slate-500 font-semibold">× {m.quantity}</span>
+                    </h3>
+                    <p className="text-xs text-slate-600 flex items-center gap-1.5">
+                      <Store className="w-3.5 h-3.5 text-slate-400" />
+                      Partner Kitchen: <strong>{m.restaurantName}</strong>
+                    </p>
+                  </div>
+
+                  <div className="text-right space-y-1.5 shrink-0">
+                    <StatusBadge status={m.status} />
+                    <div className={`text-base font-black ${skipped ? 'text-slate-500 line-through' : 'text-slate-900'}`}>
+                      ₹{((m.unitPricePaise * m.quantity) / 100).toFixed(2)}
+                    </div>
+                    {skipped && <div className="text-xs font-extrabold text-emerald-700">Billed: ₹0.00</div>}
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs text-slate-600">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Clock className="w-3.5 h-3.5 text-swiggy-orange" />
+                    Skip / Swap Cutoff
+                  </span>
+                  <span className="font-bold text-slate-900">
+                    {new Date(m.orderCutoffAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+
+                {/* Clear, Aligned Action Buttons */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  {m.canModify && !skipped && (
+                    <>
+                      <button onClick={() => openSwapModal(m)} className="btn-3d-outline text-xs py-2">
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Swap Meal
+                      </button>
+                      <button onClick={() => handleSkip(m.id)} className="btn-3d-danger text-xs py-2">
+                        <SkipForward className="w-3.5 h-3.5" />
+                        Skip (₹0)
+                      </button>
+                    </>
+                  )}
+                  {m.orderId && !skipped && (
+                    <Link
+                      to={`/student/orders/${m.orderId}`}
+                      className={`btn-3d-emerald text-xs py-2 ${!m.canModify ? 'sm:col-span-3' : ''}`}
+                    >
+                      <QrCode className="w-3.5 h-3.5" />
+                      Open QR Pass
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* Recurring Tie-Up Templates */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-        <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-          <Repeat className="w-4 h-4 text-swiggy-orange" />
-          My Recurring Daily Tie-Up Templates
-        </h2>
+      <div className="card-3d p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <Repeat className="w-4 h-4 text-swiggy-orange" />
+            My Default Daily Kitchen Tie-Ups
+          </h2>
+          <button onClick={openTemplateModal} className="btn-3d-outline text-xs py-1.5 px-3">
+            + Add / Edit Tie-Up
+          </button>
+        </div>
+
         {templates.length === 0 ? (
           <p className="text-xs text-slate-500">No recurring meal templates configured yet.</p>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {templates.map((t) => (
-              <div key={t.id} className="py-2.5 flex items-center justify-between text-xs">
-                <div>
-                  <span className="font-bold text-slate-900">{t.windowName}:</span> {t.mealName} × {t.quantity} from{' '}
-                  <strong>{t.restaurantName}</strong> (₹{((t.unitPricePaise * t.quantity) / 100).toFixed(2)}/day when taken)
+              <div
+                key={t.id}
+                className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3"
+              >
+                <div className="space-y-0.5">
+                  <div className="text-xs font-extrabold text-swiggy-orange uppercase">{t.windowName}</div>
+                  <div className="text-sm font-bold text-slate-900">
+                    {t.mealName} × {t.quantity}
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    {t.restaurantName} • ₹{((t.unitPricePaise * t.quantity) / 100).toFixed(2)}/day
+                  </div>
                 </div>
                 <button
                   onClick={() => handleToggleTemplate(t)}
-                  className={`px-2.5 py-1 rounded-full font-semibold ${
-                    t.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border-b-2 transition ${
+                    t.active
+                      ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                      : 'bg-slate-200 text-slate-700 border-slate-300'
                   }`}
                 >
                   {t.active ? 'Auto-Active' : 'Paused'}
@@ -265,19 +318,21 @@ export default function DailyMealPlanPage() {
         )}
       </div>
 
-      {/* Swap / Template Modal */}
+      {/* Modal */}
       {pickerMode && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleSavePicker} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">
-              {pickerMode.type === 'SWAP' ? `Change Meal for ${pickerMode.entry.windowName}` : 'Set Recurring Daily Meal Tie-Up'}
+        <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <form onSubmit={handleSavePicker} className="card-3d max-w-md w-full p-6 space-y-4">
+            <h3 className="text-lg font-extrabold text-slate-900">
+              {pickerMode.type === 'SWAP'
+                ? `Swap Meal for ${pickerMode.entry.windowName}`
+                : 'Set Default Daily Kitchen Tie-Up'}
             </h3>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Partnered Kitchen &amp; Window</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">Partnered Kitchen &amp; Window</label>
               <select
                 value={selectedSlotId}
                 onChange={(e) => loadMenuForSlot(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="input-3d"
               >
                 {(pickerMode.type === 'SWAP'
                   ? slots.filter((s) => s.collectionWindowId === pickerMode.entry.collectionWindowId)
@@ -290,11 +345,11 @@ export default function DailyMealPlanPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Meal Dish</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">Meal Dish</label>
               <select
                 value={selectedMenuItemId}
                 onChange={(e) => setSelectedMenuItemId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                className="input-3d"
               >
                 {menuItems.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -304,29 +359,22 @@ export default function DailyMealPlanPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">Quantity</label>
               <input
                 type="number"
                 min="1"
                 max="3"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                className="input-3d"
               />
             </div>
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setPickerMode(null)}
-                className="flex-1 border border-slate-300 py-2 rounded-lg text-sm font-semibold"
-              >
+            <div className="flex gap-3 pt-2">
+              <button type="button" onClick={() => setPickerMode(null)} className="btn-3d-outline flex-1 text-sm">
                 Cancel
               </button>
-              <button
-                type="submit"
-                className="flex-1 bg-swiggy-orange text-white py-2 rounded-lg text-sm font-semibold"
-              >
-                Confirm Choice
+              <button type="submit" className="btn-3d-primary flex-1 text-sm">
+                Save Choice
               </button>
             </div>
           </form>
@@ -335,4 +383,3 @@ export default function DailyMealPlanPage() {
     </div>
   );
 }
-
