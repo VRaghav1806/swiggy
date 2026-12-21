@@ -5,6 +5,8 @@ import com.swiggy.breaksure.campus.Campus;
 import com.swiggy.breaksure.campus.CampusRepository;
 import com.swiggy.breaksure.common.ApiResponse;
 import com.swiggy.breaksure.common.BreakSureException;
+import com.swiggy.breaksure.mealplan.DailyMealEntry;
+import com.swiggy.breaksure.mealplan.DailyMealEntryRepository;
 import com.swiggy.breaksure.order.Order;
 import com.swiggy.breaksure.order.OrderRepository;
 import com.swiggy.breaksure.order.OrderService;
@@ -24,7 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/admin")
@@ -36,6 +41,7 @@ public class SwiggyAdminController {
     private final RestaurantRepository restaurantRepository;
     private final RestaurantCampusLinkRepository linkRepository;
     private final OrderRepository orderRepository;
+    private final DailyMealEntryRepository dailyMealEntryRepository;
     private final OrderService orderService;
     private final SlotService slotService;
     private final PasswordEncoder passwordEncoder;
@@ -46,6 +52,7 @@ public class SwiggyAdminController {
             RestaurantRepository restaurantRepository,
             RestaurantCampusLinkRepository linkRepository,
             OrderRepository orderRepository,
+            DailyMealEntryRepository dailyMealEntryRepository,
             OrderService orderService,
             SlotService slotService,
             PasswordEncoder passwordEncoder) {
@@ -54,6 +61,7 @@ public class SwiggyAdminController {
         this.restaurantRepository = restaurantRepository;
         this.linkRepository = linkRepository;
         this.orderRepository = orderRepository;
+        this.dailyMealEntryRepository = dailyMealEntryRepository;
         this.orderService = orderService;
         this.slotService = slotService;
         this.passwordEncoder = passwordEncoder;
@@ -87,7 +95,17 @@ public class SwiggyAdminController {
             long missedCollections,
             long refundedOrCancelled,
             long activeOrders,
-            double collectionRatePercent
+            double collectionRatePercent,
+            long tieUpOrdersCount,
+            long monthlyTieUpRevenuePaise
+    ) {}
+
+    public record KitchenPayoutDto(
+            Long restaurantId,
+            String restaurantName,
+            long mealsServed,
+            long mealsSkipped,
+            long totalPayablePaise
     ) {}
 
     @GetMapping("/campuses")
@@ -180,7 +198,47 @@ public class SwiggyAdminController {
         long refunded = all.stream().filter(o -> o.getStatus() == OrderStatus.REFUNDED || o.getStatus() == OrderStatus.CANCELLED).count();
         long active = total - collected - missed - refunded;
         double rate = total > 0 ? Math.round((collected * 1000.0) / total) / 10.0 : 0.0;
-        return ApiResponse.ok(new PilotMetricsDto(total, collected, missed, refunded, active, rate));
+        long tieUpOrders = all.stream()
+                .filter(o -> "MONTHLY_TIEUP".equals(o.getBillingMode())
+                        && o.getStatus() != OrderStatus.CANCELLED && o.getStatus() != OrderStatus.REFUNDED)
+                .count();
+        long tieUpRev = all.stream()
+                .filter(o -> "MONTHLY_TIEUP".equals(o.getBillingMode())
+                        && o.getStatus() != OrderStatus.CANCELLED && o.getStatus() != OrderStatus.REFUNDED)
+                .mapToLong(Order::getTotalAmountPaise)
+                .sum();
+        return ApiResponse.ok(new PilotMetricsDto(total, collected, missed, refunded, active, rate, tieUpOrders, tieUpRev));
+    }
+
+    @GetMapping("/reports/kitchen-payouts")
+    public ApiResponse<List<KitchenPayoutDto>> getKitchenPayouts(@RequestParam(required = false) String month) {
+        YearMonth ym = month != null ? YearMonth.parse(month) : YearMonth.now();
+        LocalDate start = ym.atDay(1);
+        LocalDate end = ym.atEndOfMonth();
+
+        List<DailyMealEntry> entries = dailyMealEntryRepository.findAll().stream()
+                .filter(e -> !e.getSlotDate().isBefore(start) && !e.getSlotDate().isAfter(end))
+                .toList();
+
+        Map<Long, List<DailyMealEntry>> byRestaurant = entries.stream()
+                .collect(Collectors.groupingBy(DailyMealEntry::getRestaurantId));
+
+        List<KitchenPayoutDto> result = restaurantRepository.findAll().stream().map(r -> {
+            List<DailyMealEntry> rEntries = byRestaurant.getOrDefault(r.getId(), List.of());
+            long served = rEntries.stream()
+                    .filter(e -> !"SKIPPED".equals(e.getStatus()) && !"CANCELLED".equals(e.getStatus()))
+                    .count();
+            long skipped = rEntries.stream()
+                    .filter(e -> "SKIPPED".equals(e.getStatus()) || "CANCELLED".equals(e.getStatus()))
+                    .count();
+            long payable = rEntries.stream()
+                    .filter(e -> !"SKIPPED".equals(e.getStatus()) && !"CANCELLED".equals(e.getStatus()))
+                    .mapToLong(e -> (long) e.getUnitPricePaise() * e.getQuantity())
+                    .sum();
+            return new KitchenPayoutDto(r.getId(), r.getName(), served, skipped, payable);
+        }).toList();
+
+        return ApiResponse.ok(result);
     }
 }
 
