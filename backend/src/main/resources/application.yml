@@ -1,11 +1,21 @@
 spring:
   application:
     name: swiggy-breaksure
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:backend/.env[.properties]
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/breaksure}
     username: ${POSTGRES_USER:breaksure_user}
     password: ${POSTGRES_PASSWORD:breaksure_pass}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 30000
+      max-lifetime: 240000
+      connection-timeout: 30000
   jpa:
     hibernate:
       ddl-auto: validate
@@ -19,7 +29,7 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8081}}
 
 breaksure:
   jwt:

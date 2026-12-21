@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute, { getHomePathForRole } from './components/ProtectedRoute';
@@ -25,141 +25,150 @@ function RootRedirect() {
   return <Navigate to={user ? getHomePathForRole(user.role) : '/login'} replace />;
 }
 
+function AnimatedRoutes() {
+  const location = useLocation();
+  return (
+    <main key={location.pathname} className="animate-fade-up">
+      <Routes location={location}>
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<StudentRegisterPage />} />
+
+        <Route
+          path="/student/meal-plan"
+          element={
+            <ProtectedRoute allowedRoles={['STUDENT']}>
+              <DailyMealPlanPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/monthly-bill"
+          element={
+            <ProtectedRoute allowedRoles={['STUDENT']}>
+              <MonthlyBillPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/slots"
+          element={
+            <ProtectedRoute allowedRoles={['STUDENT']}>
+              <StudentSlotsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/menu/:restaurantId"
+          element={
+            <ProtectedRoute allowedRoles={['STUDENT']}>
+              <RestaurantMenuPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/checkout"
+          element={
+            <ProtectedRoute allowedRoles={['STUDENT']}>
+              <CheckoutPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/orders"
+          element={
+            <ProtectedRoute allowedRoles={['STUDENT']}>
+              <StudentOrdersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/orders/:orderId"
+          element={
+            <ProtectedRoute allowedRoles={['STUDENT']}>
+              <OrderDetailQrPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/restaurant/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['RESTAURANT_OWNER']}>
+              <RestaurantDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/restaurant/menu"
+          element={
+            <ProtectedRoute allowedRoles={['RESTAURANT_OWNER']}>
+              <BreakMenuManagePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/restaurant/slots/:slotId/prep"
+          element={
+            <ProtectedRoute allowedRoles={['RESTAURANT_OWNER']}>
+              <SlotPrepSummaryPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/pickup/queue"
+          element={
+            <ProtectedRoute allowedRoles={['PICKUP_STAFF']}>
+              <PickupQueuePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/pickup/scan"
+          element={
+            <ProtectedRoute allowedRoles={['PICKUP_STAFF']}>
+              <QrScannerPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/campus-admin"
+          element={
+            <ProtectedRoute allowedRoles={['CAMPUS_ADMIN']}>
+              <CampusAdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/swiggy-admin"
+          element={
+            <ProtectedRoute allowedRoles={['SWIGGY_ADMIN']}>
+              <SwiggyAdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/swiggy-admin/metrics"
+          element={
+            <ProtectedRoute allowedRoles={['SWIGGY_ADMIN']}>
+              <PilotMetricsPage />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </main>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Navbar />
-        <Routes>
-          <Route path="/" element={<RootRedirect />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<StudentRegisterPage />} />
-
-          <Route
-            path="/student/meal-plan"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <DailyMealPlanPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/monthly-bill"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <MonthlyBillPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/slots"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentSlotsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/menu/:restaurantId"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <RestaurantMenuPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/checkout"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <CheckoutPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/orders"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentOrdersPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/orders/:orderId"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <OrderDetailQrPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/restaurant/dashboard"
-            element={
-              <ProtectedRoute allowedRoles={['RESTAURANT_OWNER']}>
-                <RestaurantDashboardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/restaurant/menu"
-            element={
-              <ProtectedRoute allowedRoles={['RESTAURANT_OWNER']}>
-                <BreakMenuManagePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/restaurant/slots/:slotId/prep"
-            element={
-              <ProtectedRoute allowedRoles={['RESTAURANT_OWNER']}>
-                <SlotPrepSummaryPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/pickup/queue"
-            element={
-              <ProtectedRoute allowedRoles={['PICKUP_STAFF']}>
-                <PickupQueuePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/pickup/scan"
-            element={
-              <ProtectedRoute allowedRoles={['PICKUP_STAFF']}>
-                <QrScannerPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/campus-admin"
-            element={
-              <ProtectedRoute allowedRoles={['CAMPUS_ADMIN']}>
-                <CampusAdminDashboardPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/swiggy-admin"
-            element={
-              <ProtectedRoute allowedRoles={['SWIGGY_ADMIN']}>
-                <SwiggyAdminDashboardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/swiggy-admin/metrics"
-            element={
-              <ProtectedRoute allowedRoles={['SWIGGY_ADMIN']}>
-                <PilotMetricsPage />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
+        <AnimatedRoutes />
       </BrowserRouter>
     </AuthProvider>
   );

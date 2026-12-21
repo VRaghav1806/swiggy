@@ -48,6 +48,15 @@ export function getNavItemsForRole(role) {
   }
 }
 
+function getInitials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'U';
+}
+
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -80,27 +89,31 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="bg-white/95 backdrop-blur-md border-b border-orange-200/80 sticky top-0 z-40 shadow-[0_4px_20px_-8px_rgba(194,65,12,0.12)]">
+      <header className="bg-white/85 backdrop-blur-xl border-b border-orange-200/70 sticky top-0 z-40 shadow-[0_6px_28px_-12px_rgba(194,65,12,0.14)]">
+        {/* Subtle brand gradient accent line */}
+        <div className="h-[2.5px] w-full bg-gradient-to-r from-[#FC8019] via-[#EA580C] to-[#FB923C]" />
+
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FC8019] to-[#EA580C] text-white flex items-center justify-center shadow-[0_6px_14px_-3px_rgba(234,88,12,0.45)] border-b-2 border-[#9A3412] group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FC8019] to-[#EA580C] text-white flex items-center justify-center shadow-[0_8px_18px_-4px_rgba(234,88,12,0.48),inset_0_1px_0_rgba(255,255,255,0.3)] border-b-2 border-[#9A3412] group-hover:scale-105 group-hover:-rotate-3 transition-all duration-300 ease-out">
                 <UtensilsCrossed className="w-5 h-5" />
               </div>
-              <div className="font-display font-extrabold text-base tracking-tight text-[#7C2D12]">
+              <div className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#7C2D12]">
                 Swiggy <span className="text-[#EA580C]">BreakSure</span>
               </div>
             </Link>
 
             {isDemo && user && (
-              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-heading font-bold bg-[#FFF7ED] text-[#9A3412] border border-orange-200">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-heading font-bold bg-[#FFF7ED] text-[#9A3412] border border-orange-200 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] animate-pulse-soft" />
                 Demo Mode
               </span>
             )}
           </div>
 
           {user && (
-            <nav className="hidden md:flex items-center gap-1 bg-[#FFF7ED] p-1 rounded-2xl border border-orange-200/80">
+            <nav className="hidden md:flex items-center gap-1 bg-[#FFF7ED]/90 p-1.5 rounded-2xl border border-orange-200/80 shadow-[inset_0_1px_3px_rgba(194,65,12,0.06)]">
               {items.map((item) => {
                 const Icon = item.icon;
                 const active = location.pathname.startsWith(item.to);
@@ -108,13 +121,13 @@ export default function Navbar() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold transition-all duration-200 ease-out ${
                       active
-                        ? 'bg-gradient-to-b from-[#FC8019] to-[#EA580C] text-white shadow-sm'
-                        : 'text-[#9A3412] hover:bg-orange-100/70'
+                        ? 'bg-gradient-to-b from-[#FC8019] to-[#EA580C] text-white shadow-[0_6px_14px_-4px_rgba(234,88,12,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]'
+                        : 'text-[#9A3412] hover:bg-orange-100/80 hover:text-[#7C2D12]'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className={`w-3.5 h-3.5 transition-transform duration-200 ${active ? 'scale-105' : ''}`} />
                     {item.label}
                   </Link>
                 );
@@ -122,7 +135,7 @@ export default function Navbar() {
             </nav>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {installPrompt && (
               <button onClick={handleInstall} className="btn-3d-primary text-xs py-1.5 px-3">
                 <Download className="w-3.5 h-3.5" />
@@ -132,11 +145,16 @@ export default function Navbar() {
 
             {user && (
               <>
-                <div className="hidden lg:flex flex-col text-right leading-tight pr-1">
-                  <span className="text-xs font-heading font-bold text-[#7C2D12]">{user.fullName}</span>
-                  <span className="text-[11px] font-medium text-[#9A3412]/80">
-                    {user.campusName || user.role.replaceAll('_', ' ')}
-                  </span>
+                <div className="hidden lg:flex items-center gap-2.5 pl-2.5 pr-1 py-1 rounded-2xl bg-[#FFF7ED]/70 border border-orange-200/60">
+                  <div className="flex flex-col text-right leading-tight">
+                    <span className="text-xs font-heading font-bold text-[#7C2D12]">{user.fullName}</span>
+                    <span className="text-[11px] font-medium text-[#9A3412]/80">
+                      {user.campusName || user.role.replaceAll('_', ' ')}
+                    </span>
+                  </div>
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FC8019] to-[#EA580C] text-white text-xs font-heading font-extrabold flex items-center justify-center shadow-sm">
+                    {getInitials(user.fullName)}
+                  </div>
                 </div>
                 <button onClick={handleLogout} className="btn-3d-outline text-xs py-2 px-3">
                   <LogOut className="w-3.5 h-3.5" />
@@ -149,8 +167,8 @@ export default function Navbar() {
       </header>
 
       {user && items.length > 0 && (
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-orange-200 shadow-[0_-8px_24px_-6px_rgba(194,65,12,0.12)] pb-safe">
-          <div className="flex items-center justify-around px-2 pt-2">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-orange-200/80 shadow-[0_-10px_28px_-8px_rgba(194,65,12,0.14)] pb-safe">
+          <div className="flex items-center justify-around px-2 pt-1.5">
             {items.map((item) => {
               const Icon = item.icon;
               const active = location.pathname.startsWith(item.to);
@@ -158,11 +176,20 @@ export default function Navbar() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl min-w-[64px] transition-all ${
+                  className={`relative flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl min-w-[64px] transition-all duration-200 ${
                     active ? 'text-[#EA580C]' : 'text-[#7C4A2D] hover:text-[#9A3412]'
                   }`}
                 >
-                  <div className={`p-1.5 rounded-xl ${active ? 'bg-[#FFF7ED] border border-orange-200' : ''}`}>
+                  {active && (
+                    <span className="absolute -top-1.5 w-6 h-1 rounded-full bg-gradient-to-r from-[#FC8019] to-[#EA580C]" />
+                  )}
+                  <div
+                    className={`p-1.5 rounded-xl transition-all duration-200 ${
+                      active
+                        ? 'bg-[#FFF7ED] border border-orange-200 shadow-sm scale-105'
+                        : ''
+                    }`}
+                  >
                     <Icon className="w-5 h-5" />
                   </div>
                   <span className="text-[10px] font-heading font-bold tracking-tight">{item.label}</span>
