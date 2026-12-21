@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { CheckCircle2, Lock, XCircle } from 'lucide-react';
 import { studentApi } from '../../api/endpoints';
 import { ErrorBanner } from '../../components/UiStates';
 
@@ -52,60 +53,69 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="max-w-xl mx-auto p-4 space-y-4">
-      <h1 className="text-xl font-bold text-slate-900">Checkout & Slot Reservation</h1>
+    <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
+      <h1 className="text-2xl font-black text-slate-900">Checkout &amp; Slot Reservation</h1>
       <ErrorBanner message={error} />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-        <div className="text-sm font-semibold text-slate-800">{slot.restaurantName}</div>
-        <div className="text-xs text-slate-500">
-          {slot.windowName} • Pickup: {slot.pickupPointName}
+      <div className="card-3d p-6 space-y-4">
+        <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+          <div>
+            <div className="text-xs font-extrabold uppercase text-swiggy-orange">{slot.windowName}</div>
+            <div className="text-lg font-extrabold text-slate-900">{slot.restaurantName}</div>
+            <div className="text-xs text-slate-500 mt-0.5">Pickup: {slot.pickupPointName}</div>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            <Lock className="w-3 h-3" />
+            Capacity Locked
+          </span>
         </div>
-        <div className="border-t border-slate-100 pt-2 space-y-1.5">
+
+        <div className="space-y-2">
           {selectedItems.map((i) => (
-            <div key={i.menuItemId} className="flex justify-between text-sm">
+            <div key={i.menuItemId} className="flex justify-between text-sm font-medium text-slate-800">
               <span>
                 {i.name} × {i.quantity}
               </span>
-              <span>₹{((i.pricePaise * i.quantity) / 100).toFixed(2)}</span>
+              <span className="font-bold">₹{((i.pricePaise * i.quantity) / 100).toFixed(2)}</span>
             </div>
           ))}
         </div>
-        <div className="border-t border-slate-200 pt-2 flex justify-between font-bold text-base">
-          <span>Total Payable</span>
-          <span>₹{(totalPaise / 100).toFixed(2)}</span>
+
+        <div className="border-t border-slate-200 pt-3 flex justify-between items-center">
+          <span className="text-sm font-bold text-slate-600">Total Payable</span>
+          <span className="text-2xl font-black text-slate-900">₹{(totalPaise / 100).toFixed(2)}</span>
         </div>
       </div>
 
       {!pendingResult ? (
-        <button
-          onClick={handleReserve}
-          disabled={loading}
-          className="w-full bg-swiggy-orange hover:bg-orange-600 text-white font-semibold py-3 rounded-xl text-sm"
-        >
-          {loading ? 'Reserving Slot...' : 'Reserve Slot & Proceed to Pay'}
+        <button onClick={handleReserve} disabled={loading} className="btn-3d-primary w-full py-3.5 text-sm">
+          {loading ? 'Acquiring 5-min Slot Hold...' : 'Reserve Slot & Proceed to Pay →'}
         </button>
       ) : (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
-          <div className="text-sm font-bold text-amber-900">
-            Slot Hold Acquired (5-minute timer) — Order {pendingResult.order.orderRef}
+        <div className="card-3d bg-amber-50/90 border-amber-200 p-5 space-y-4">
+          <div>
+            <div className="text-sm font-extrabold text-amber-950">
+              Slot Hold Acquired (5m Timer) — {pendingResult.order.orderRef}
+            </div>
+            <p className="text-xs text-amber-800 mt-1">
+              Payment Simulator ({pendingResult.paymentSession?.gatewayOrderId}): Choose an outcome below.
+            </p>
           </div>
-          <p className="text-xs text-amber-800">
-            Payment Simulator Mode ({pendingResult.paymentSession?.gatewayOrderId}): Choose an outcome below.
-          </p>
-          <div className="flex gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               onClick={() => handleSimulatePayment(true)}
               disabled={loading}
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm"
+              className="btn-3d-emerald py-3 text-sm"
             >
+              <CheckCircle2 className="w-4 h-4" />
               Simulate Payment Success
             </button>
             <button
               onClick={() => handleSimulatePayment(false)}
               disabled={loading}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg text-sm"
+              className="btn-3d-danger py-3 text-sm"
             >
+              <XCircle className="w-4 h-4" />
               Simulate Failure
             </button>
           </div>
@@ -114,4 +124,3 @@ export default function CheckoutPage() {
     </div>
   );
 }
-
