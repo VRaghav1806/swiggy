@@ -9,6 +9,7 @@ import com.swiggy.breaksure.qr.QrService;
 import com.swiggy.breaksure.restaurant.*;
 import com.swiggy.breaksure.slot.SlotInstance;
 import com.swiggy.breaksure.slot.SlotInstanceRepository;
+import com.swiggy.breaksure.slot.SlotService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ public class MealPlanService {
     private final RestaurantRepository restaurantRepository;
     private final BreakMenuItemRepository menuRepository;
     private final SlotInstanceRepository slotRepository;
+    private final SlotService slotService;
     private final OrderRepository orderRepository;
     private final OrderStatusHistoryRepository historyRepository;
     private final QrService qrService;
@@ -41,6 +43,7 @@ public class MealPlanService {
             RestaurantRepository restaurantRepository,
             BreakMenuItemRepository menuRepository,
             SlotInstanceRepository slotRepository,
+            SlotService slotService,
             OrderRepository orderRepository,
             OrderStatusHistoryRepository historyRepository,
             QrService qrService) {
@@ -52,6 +55,7 @@ public class MealPlanService {
         this.restaurantRepository = restaurantRepository;
         this.menuRepository = menuRepository;
         this.slotRepository = slotRepository;
+        this.slotService = slotService;
         this.orderRepository = orderRepository;
         this.historyRepository = historyRepository;
         this.qrService = qrService;
@@ -94,6 +98,18 @@ public class MealPlanService {
             boolean canModify
     ) {}
 
+    public record MonthlyBillEntryDto(
+            Long id,
+            LocalDate slotDate,
+            Long collectionWindowId,
+            String windowName,
+            String mealNameSnapshot,
+            String restaurantNameSnapshot,
+            int unitPricePaise,
+            int quantity,
+            String status
+    ) {}
+
     public record MonthlyBillSummaryDto(
             String billingMonth,
             String status,
@@ -103,7 +119,7 @@ public class MealPlanService {
             int savedAmountPaise,
             Instant paidAt,
             String paymentReference,
-            List<DailyMealEntry> entries
+            List<MonthlyBillEntryDto> entries
     ) {}
 
     public List<TemplateViewDto> getStudentTemplates(Long userId) {
@@ -179,6 +195,10 @@ public class MealPlanService {
     @Transactional
     public List<DailyMealViewDto> getDailySchedule(Long userId, LocalDate date) {
         Student student = getVerifiedStudent(userId);
+        if (!date.isBefore(LocalDate.now())
+                && slotRepository.findByCampusIdAndSlotDateOrderByWindowStartAtAsc(student.getCampusId(), date).isEmpty()) {
+            slotService.generateSlotsForDate(date);
+        }
         materializeTemplatesForStudentAndDate(student, date);
         List<DailyMealEntry> entries = dailyRepository.findByStudentIdAndSlotDateOrderByCollectionWindowIdAsc(student.getId(), date);
         return entries.stream().map(this::toDailyView).toList();
@@ -267,22 +287,38 @@ public class MealPlanService {
         Student student = getVerifiedStudent(userId);
         LocalDate start = month.atDay(1);
         LocalDate end = month.atEndOfMonth();
-        List<DailyMealEntry> entries = dailyRepository
+        List<DailyMealEntry> rawEntries = dailyRepository
                 .findByStudentIdAndSlotDateBetweenOrderBySlotDateDescCollectionWindowIdAsc(student.getId(), start, end);
+
+        Map<Long, String> windowNames = new HashMap<>();
+        windowRepository.findAll().forEach(w -> windowNames.put(w.getId(), w.getName()));
 
         int eatenCount = 0;
         int skippedCount = 0;
         int totalPaise = 0;
         int savedPaise = 0;
-        for (DailyMealEntry e : entries) {
+        List<MonthlyBillEntryDto> entries = new ArrayList<>();
+        for (DailyMealEntry e : rawEntries) {
             int lineTotal = e.getUnitPricePaise() * e.getQuantity();
-            if ("SKIPPED".equals(e.getStatus())) {
+            boolean waived = "SKIPPED".equals(e.getStatus()) || "CANCELLED".equals(e.getStatus()) || "REFUNDED".equals(e.getStatus());
+            if (waived) {
                 skippedCount++;
                 savedPaise += lineTotal;
             } else {
                 eatenCount++;
                 totalPaise += lineTotal;
             }
+            entries.add(new MonthlyBillEntryDto(
+                    e.getId(),
+                    e.getSlotDate(),
+                    e.getCollectionWindowId(),
+                    windowNames.getOrDefault(e.getCollectionWindowId(), "Meal Window"),
+                    e.getMealNameSnapshot(),
+                    e.getRestaurantNameSnapshot(),
+                    e.getUnitPricePaise(),
+                    e.getQuantity(),
+                    waived && !"SKIPPED".equals(e.getStatus()) ? "SKIPPED" : e.getStatus()
+            ));
         }
 
         MonthlyBill existing = billRepository.findByStudentIdAndBillingMonth(student.getId(), month.toString()).orElse(null);
