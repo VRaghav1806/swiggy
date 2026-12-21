@@ -1,5 +1,6 @@
 package com.swiggy.breaksure.jobs;
 
+import com.swiggy.breaksure.mealplan.DailyMealEntryRepository;
 import com.swiggy.breaksure.mealplan.MealPlanService;
 import com.swiggy.breaksure.order.*;
 import com.swiggy.breaksure.qr.QrService;
@@ -23,6 +24,7 @@ public class BreakSureScheduledJobs {
     private final QrService qrService;
     private final SlotService slotService;
     private final MealPlanService mealPlanService;
+    private final DailyMealEntryRepository dailyMealEntryRepository;
 
     public BreakSureScheduledJobs(
             OrderRepository orderRepository,
@@ -30,13 +32,15 @@ public class BreakSureScheduledJobs {
             OrderStatusHistoryRepository historyRepository,
             QrService qrService,
             SlotService slotService,
-            MealPlanService mealPlanService) {
+            MealPlanService mealPlanService,
+            DailyMealEntryRepository dailyMealEntryRepository) {
         this.orderRepository = orderRepository;
         this.slotRepository = slotRepository;
         this.historyRepository = historyRepository;
         this.qrService = qrService;
         this.slotService = slotService;
         this.mealPlanService = mealPlanService;
+        this.dailyMealEntryRepository = dailyMealEntryRepository;
     }
 
     @Scheduled(fixedDelay = 30000)
@@ -65,6 +69,10 @@ public class BreakSureScheduledJobs {
         for (Order order : candidates) {
             order.setStatus(OrderStatus.MISSED_COLLECTION);
             orderRepository.save(order);
+            dailyMealEntryRepository.findByOrderId(order.getId()).ifPresent(entry -> {
+                entry.setStatus("MISSED_COLLECTION");
+                dailyMealEntryRepository.save(entry);
+            });
             qrService.revokePassForOrder(order.getId(), "EXPIRED");
             historyRepository.save(new OrderStatusHistory(
                     order.getId(), OrderStatus.READY_FOR_COLLECTION, OrderStatus.MISSED_COLLECTION, null, "Grace period elapsed"));
