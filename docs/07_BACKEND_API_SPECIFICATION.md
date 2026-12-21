@@ -91,5 +91,22 @@ Errors return RFC-7807 / structured JSON:
 | `POST` | `/admin/restaurant-links` | Link approved restaurant to `(campusId, pickupPointId, defaultSlotCapacity)`. |
 | `POST` | `/admin/slots/generate?date=YYYY-MM-DD` | Manually trigger `slot_instances` generation for a date. |
 | `POST` | `/admin/orders/{orderId}/service-recovery` | Force-cancel & refund an order post-cutoff due to delay/operational failure. |
-| `GET` | `/admin/reports/pilot-metrics?campusId=...&from=...&to=...` | Returns pilot KPIs: total orders, collected %, on-time readiness %, cancellation %, missed %, median collection seconds. |
+| `GET` | `/admin/reports/pilot-metrics?campusId=...&from=...&to=...` | Returns pilot KPIs: total orders, collected %, tie-up meal count & gross revenue, missed/cancelled counts. |
+| `GET` | `/admin/reports/kitchen-payouts?month=YYYY-MM` | Returns per-kitchen monthly tie-up meals served, skipped count, and total payout payable. |
+
+---
+
+## 8. Daily Kitchen Tie-Up & Monthly Billing Endpoints (`ROLE_STUDENT` / `ROLE_RESTAURANT_OWNER`)
+
+| Method | Endpoint | Role | Purpose |
+|---|---|---|---|
+| `GET` | `/student/meal-plan/templates` | `STUDENT` | List recurring default kitchen & meal tie-ups per window. |
+| `POST` | `/student/meal-plan/templates` | `STUDENT` | Create/update a recurring daily meal template. |
+| `PATCH` | `/student/meal-plan/templates/{templateId}?active=bool` | `STUDENT` | Pause or resume a recurring tie-up template. |
+| `GET` | `/student/meal-plan/daily?date=YYYY-MM-DD` | `STUDENT` | Get (and auto-materialize) daily meal schedule for date. |
+| `POST` | `/student/meal-plan/daily/{entryId}/skip` | `STUDENT` | Skip meal before cutoff (releases slot & bills ₹0). |
+| `POST` | `/student/meal-plan/daily/{entryId}/swap` | `STUDENT` | Switch today's dish or partnered kitchen before cutoff. |
+| `GET` | `/student/meal-plan/monthly-bill?month=YYYY-MM` | `STUDENT` | Consolidated pay-as-you-eat monthly statement with `windowName`. |
+| `POST` | `/student/meal-plan/monthly-bill/settle?month=YYYY-MM` | `STUDENT` | Settle open monthly bill. |
+| `GET` | `/restaurant/tieup-stats` | `RESTAURANT_OWNER` | Active daily tie-up subscriber count for the kitchen. |
 
