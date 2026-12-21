@@ -564,5 +564,20 @@ export const mockApi = {
       { id: 2, name: 'CampusBites Kitchen', address: 'Market Gate Road', approvalStatus: 'APPROVED' },
     ]),
   getPilotMetrics: () =>
-    ok({ totalOrders: 42, collectedOrders: 39, collectionRatePercent: 92.9, activeOrders: 2, missedCollections: 1, refundedOrCancelled: 2 }),
+    ok({
+      totalOrders: 42,
+      collectedOrders: 39,
+      collectionRatePercent: 92.9,
+      activeOrders: 2,
+      missedCollections: 1,
+      refundedOrCancelled: 2,
+      tieUpOrdersCount: 28,
+      monthlyTieUpRevenuePaise: 274400,
+    }),
+  getTieUpStats: () => ok({ activeSubscribersCount: 18 }),
+  getKitchenPayouts: () =>
+    ok([
+      { restaurantId: 1, restaurantName: 'FreshBowls Express', mealsServed: 18, mealsSkipped: 3, totalPayablePaise: 178200 },
+      { restaurantId: 2, restaurantName: 'CampusBites Kitchen', mealsServed: 10, mealsSkipped: 2, totalPayablePaise: 96200 },
+    ]),
 };
