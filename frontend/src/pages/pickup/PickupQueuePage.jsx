@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { QrCode } from 'lucide-react';
+import { CheckCircle, QrCode } from 'lucide-react';
 import { pickupApi } from '../../api/endpoints';
 import StatusBadge from '../../components/StatusBadge';
 import { EmptyState, ErrorBanner, LoadingSpinner } from '../../components/UiStates';
@@ -38,13 +38,15 @@ export default function PickupQueuePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-900">Pickup Point Order Queue</h1>
-        <Link
-          to="/pickup/scan"
-          className="inline-flex items-center gap-1.5 bg-swiggy-orange text-white text-xs font-semibold px-3.5 py-2 rounded-lg"
-        >
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
+      <div className="card-3d p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900">Pickup Counter Queue</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Check in arriving kitchen batches and scan student QR passes during the break.
+          </p>
+        </div>
+        <Link to="/pickup/scan" className="btn-3d-primary text-xs sm:text-sm">
           <QrCode className="w-4 h-4" />
           Open QR Scanner
         </Link>
@@ -57,23 +59,21 @@ export default function PickupQueuePage() {
       ) : orders.length === 0 ? (
         <EmptyState title="No orders assigned to your pickup point yet" />
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3.5">
           {orders.map((o) => (
-            <div key={o.id} className="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3">
-              <div>
+            <div key={o.id} className="card-3d p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm">{o.orderRef}</span>
+                  <span className="font-black text-base text-slate-900">{o.orderRef}</span>
                   <StatusBadge status={o.status} />
                 </div>
-                <div className="text-xs text-slate-600 mt-1">
+                <div className="text-xs text-slate-600">
                   {o.items?.map((i) => `${i.itemNameSnapshot} × ${i.quantity}`).join(', ')}
                 </div>
               </div>
               {o.status === 'DISPATCHED' && (
-                <button
-                  onClick={() => handleArrive(o.id)}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg"
-                >
+                <button onClick={() => handleArrive(o.id)} className="btn-3d-emerald text-xs py-2">
+                  <CheckCircle className="w-4 h-4" />
                   Mark Ready for Collection
                 </button>
               )}
@@ -84,4 +84,3 @@ export default function PickupQueuePage() {
     </div>
   );
 }
-

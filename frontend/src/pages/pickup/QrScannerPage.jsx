@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Html5QrcodeScanner } from 'html5-qrcode';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, QrCode, XCircle } from 'lucide-react';
 import { pickupApi } from '../../api/endpoints';
 
 export default function QrScannerPage() {
@@ -46,16 +47,30 @@ export default function QrScannerPage() {
   };
 
   return (
-    <div className="max-w-lg mx-auto p-4 space-y-4">
-      <h1 className="text-xl font-bold text-slate-900">QR Pickup Verification</h1>
+    <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
+      <div className="card-3d p-5 flex items-center justify-between gap-4">
+        <div>
+          <Link
+            to="/pickup/queue"
+            className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-swiggy-orange mb-1"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to Queue
+          </Link>
+          <h1 className="text-xl font-black text-slate-900 flex items-center gap-2">
+            <QrCode className="w-5 h-5 text-swiggy-orange" />
+            QR Handover Terminal
+          </h1>
+        </div>
+      </div>
 
       {result && (
-        <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 space-y-2">
-          <div className="flex items-center gap-2 text-emerald-800 font-bold">
-            <CheckCircle2 className="w-5 h-5" />
-            Verified & Collected — {result.orderRef}
+        <div className="card-3d bg-emerald-50 border-emerald-300 p-5 space-y-2">
+          <div className="flex items-center gap-2 text-emerald-900 font-extrabold text-base">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            Verified &amp; Collected — {result.orderRef}
           </div>
-          <ul className="text-xs text-emerald-900 list-disc pl-5">
+          <ul className="text-xs font-semibold text-emerald-900 list-disc pl-6 space-y-1">
             {result.items?.map((i) => (
               <li key={i.id}>
                 {i.itemNameSnapshot} × {i.quantity}
@@ -66,31 +81,30 @@ export default function QrScannerPage() {
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-300 rounded-xl p-4 flex items-center gap-2 text-red-800 text-sm font-semibold">
-          <XCircle className="w-5 h-5 shrink-0" />
+        <div className="card-3d bg-rose-50 border-rose-300 p-4 flex items-center gap-2.5 text-rose-900 text-sm font-bold">
+          <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
           {error}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
-        <div id="qr-reader" className="w-full" />
+      <div className="card-3d p-4">
+        <div id="qr-reader" className="w-full rounded-xl overflow-hidden" />
       </div>
 
-      <form onSubmit={handleManualSubmit} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
-        <label className="block text-xs font-semibold text-slate-700">Manual Token Fallback</label>
-        <div className="flex gap-2">
+      <form onSubmit={handleManualSubmit} className="card-3d p-5 space-y-3">
+        <label className="block text-xs font-bold text-slate-700">Manual Token Fallback (Demo: DEMO_QR_TOKEN_BS_1001)</label>
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <input
             value={manualToken}
             onChange={(e) => setManualToken(e.target.value)}
             placeholder="Paste student pickup token..."
-            className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono"
+            className="input-3d font-mono flex-1"
           />
-          <button type="submit" className="bg-swiggy-orange text-white font-semibold px-4 py-2 rounded-lg text-sm">
-            Verify
+          <button type="submit" className="btn-3d-primary text-sm px-5 shrink-0">
+            Verify Pass
           </button>
         </div>
       </form>
     </div>
   );
 }
-
