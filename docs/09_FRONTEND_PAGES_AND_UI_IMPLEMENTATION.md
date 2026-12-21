@@ -100,10 +100,11 @@ frontend/
 
 ---
 
-## 3. Standard UI States
+### 3. Standard UI States & 3D PWA Enhancements
 
 Every data-fetching view implements:
 1. **Loading State:** Centered `LoadingSpinner.jsx` or skeleton cards.
 2. **Empty State:** Contextual `EmptyState.jsx` (e.g., "No open BreakSure slots for today on your campus.").
 3. **Error State:** `ErrorBanner.jsx` displaying backend `message` with a "Retry" button.
+4. **Installable 3D PWA Shell:** `manifest.webmanifest`, `sw.js`, `icon.svg`, desktop pill nav + mobile bottom tab bar (`Navbar.jsx`), plus Student `DailyMealPlanPage.jsx` and `MonthlyBillPage.jsx`.
 
