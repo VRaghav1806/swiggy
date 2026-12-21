@@ -5,13 +5,16 @@ import { ErrorBanner, LoadingSpinner } from '../../components/UiStates';
 
 export default function PilotMetricsPage() {
   const [metrics, setMetrics] = useState(null);
+  const [payouts, setPayouts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    swiggyAdminApi
-      .getPilotMetrics()
-      .then((res) => setMetrics(res.data))
+    Promise.all([swiggyAdminApi.getPilotMetrics(), swiggyAdminApi.getKitchenPayouts()])
+      .then(([mRes, pRes]) => {
+        setMetrics(mRes.data);
+        setPayouts(pRes.data || []);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -22,9 +25,9 @@ export default function PilotMetricsPage() {
     { label: 'Confirmed Orders', value: metrics?.totalOrders ?? 0, accent: 'text-slate-900' },
     { label: 'Collected Orders', value: metrics?.collectedOrders ?? 0, accent: 'text-emerald-700' },
     { label: 'Collection Rate', value: `${metrics?.collectionRatePercent ?? 0}%`, accent: 'text-swiggy-orange' },
-    { label: 'Active In-Flight', value: metrics?.activeOrders ?? 0, accent: 'text-blue-700' },
-    { label: 'Missed Collections', value: metrics?.missedCollections ?? 0, accent: 'text-rose-700' },
-    { label: 'Cancelled / Refunded', value: metrics?.refundedOrCancelled ?? 0, accent: 'text-slate-600' },
+    { label: 'Monthly Tie-Up Meals', value: metrics?.tieUpOrdersCount ?? 0, accent: 'text-indigo-700' },
+    { label: 'Tie-Up Gross Billing', value: `₹${((metrics?.monthlyTieUpRevenuePaise ?? 0) / 100).toFixed(0)}`, accent: 'text-emerald-700' },
+    { label: 'Missed / Cancelled', value: `${metrics?.missedCollections ?? 0} / ${metrics?.refundedOrCancelled ?? 0}`, accent: 'text-rose-700' },
   ];
 
   return (
@@ -48,6 +51,34 @@ export default function PilotMetricsPage() {
             <div className={`text-3xl font-black ${c.accent}`}>{c.value}</div>
           </div>
         ))}
+      </div>
+
+      <div className="card-3d p-5 space-y-4">
+        <h2 className="text-base font-extrabold text-slate-900">Partnered Kitchen Monthly Payout Summary</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left text-xs font-bold uppercase text-slate-500">
+                <th className="py-2.5">Partner Kitchen</th>
+                <th className="py-2.5">Meals Served</th>
+                <th className="py-2.5">Skipped (₹0)</th>
+                <th className="py-2.5 text-right">Monthly Payout</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {payouts.map((p) => (
+                <tr key={p.restaurantId}>
+                  <td className="py-3 font-bold text-slate-900">{p.restaurantName}</td>
+                  <td className="py-3 font-semibold text-emerald-700">{p.mealsServed}</td>
+                  <td className="py-3 text-slate-500">{p.mealsSkipped}</td>
+                  <td className="py-3 text-right font-black text-swiggy-orange">
+                    ₹{(p.totalPayablePaise / 100).toFixed(2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
