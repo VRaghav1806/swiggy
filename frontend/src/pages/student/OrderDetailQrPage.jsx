@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
+import { ArrowLeft, Clock, MapPin, ShieldCheck, Store } from 'lucide-react';
 import { studentApi } from '../../api/endpoints';
 import StatusBadge from '../../components/StatusBadge';
 import { ErrorBanner, LoadingSpinner } from '../../components/UiStates';
 
 export default function OrderDetailQrPage() {
   const { orderId } = useParams();
+  const navigate = useNavigate();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -43,78 +45,108 @@ export default function OrderDetailQrPage() {
     }
   };
 
-  if (loading) return <LoadingSpinner label="Loading order & QR pass..." />;
+  if (loading) return <div className="max-w-xl mx-auto p-4"><LoadingSpinner label="Loading order & QR pass..." /></div>;
   if (!detail) return <div className="max-w-xl mx-auto p-4"><ErrorBanner message={error} onRetry={load} /></div>;
 
   const { order, restaurantName, pickupPointName, pickupPointLocation, windowStartAt, windowEndAt, orderCutoffAt, pickupToken, history } = detail;
   const canCancel = order.status === 'CONFIRMED' && new Date(orderCutoffAt) > new Date();
 
   return (
-    <div className="max-w-xl mx-auto p-4 space-y-4">
+    <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+      <button
+        onClick={() => navigate(-1)}
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-swiggy-orange"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back
+      </button>
+
       <ErrorBanner message={error} onRetry={load} />
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-        <div className="flex items-center justify-between">
+      {/* 3D Boarding-Pass Style QR Ticket */}
+      <div className="card-3d overflow-hidden">
+        <div className="bg-gradient-to-r from-[#FC8019] to-[#EA580C] text-white p-5 flex items-center justify-between">
           <div>
-            <div className="text-xs text-slate-500">Order Reference</div>
-            <h1 className="text-lg font-bold text-slate-900">{order.orderRef}</h1>
+            <div className="text-[11px] font-bold uppercase tracking-widest opacity-90">BreakSure Pickup Pass</div>
+            <h1 className="text-xl font-black mt-0.5">{order.orderRef}</h1>
           </div>
-          <StatusBadge status={order.status} />
+          <div className="bg-white/95 rounded-full px-1 py-0.5">
+            <StatusBadge status={order.status} />
+          </div>
         </div>
 
-        <div className="text-xs text-slate-600 space-y-1">
-          <p><strong>Restaurant:</strong> {restaurantName}</p>
-          <p><strong>Pickup Point:</strong> {pickupPointName} ({pickupPointLocation})</p>
-          <p>
-            <strong>Collection Window:</strong>{' '}
-            {new Date(windowStartAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} –{' '}
-            {new Date(windowEndAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-          </p>
-        </div>
-
-        {pickupToken && (
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col items-center gap-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
-              One-Time QR Pickup Pass
+        <div className="p-6 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <div className="flex items-start gap-2">
+              <Store className="w-4 h-4 text-swiggy-orange shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold text-slate-900">Kitchen</div>
+                <div>{restaurantName}</div>
+              </div>
             </div>
-            <div className="bg-white p-3 rounded-xl shadow-sm">
-              <QRCodeSVG value={pickupToken} size={180} />
+            <div className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 text-swiggy-orange shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold text-slate-900">{pickupPointName}</div>
+                <div>{pickupPointLocation}</div>
+              </div>
             </div>
-            <div className="text-[11px] font-mono text-slate-500 break-all text-center">
-              Token: {pickupToken}
+            <div className="flex items-start gap-2 sm:col-span-2">
+              <Clock className="w-4 h-4 text-swiggy-orange shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-slate-900">Collection Window: </span>
+                {new Date(windowStartAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} –{' '}
+                {new Date(windowEndAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </div>
             </div>
           </div>
-        )}
 
-        <div className="border-t border-slate-100 pt-3 space-y-1">
-          {order.items?.map((i) => (
-            <div key={i.id} className="flex justify-between text-sm">
-              <span>{i.itemNameSnapshot} × {i.quantity}</span>
-              <span>₹{((i.unitPricePaise * i.quantity) / 100).toFixed(2)}</span>
+          {pickupToken && (
+            <div className="border-2 border-dashed border-orange-200 bg-orange-50/40 rounded-2xl p-6 flex flex-col items-center gap-3">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-swiggy-orange">
+                <ShieldCheck className="w-4 h-4" />
+                One-Time Verification QR
+              </div>
+              <div className="bg-white p-4 rounded-2xl shadow-[0_12px_28px_-8px_rgba(15,23,42,0.16)] border border-slate-200">
+                <QRCodeSVG value={pickupToken} size={190} />
+              </div>
+              <div className="text-[11px] font-mono bg-white px-3 py-1 rounded-lg border border-slate-200 text-slate-600 break-all text-center">
+                {pickupToken}
+              </div>
             </div>
-          ))}
-        </div>
+          )}
 
-        {canCancel && (
-          <button
-            onClick={handleCancel}
-            disabled={cancelling}
-            className="w-full border border-red-300 text-red-700 hover:bg-red-50 font-semibold py-2 rounded-lg text-sm"
-          >
-            {cancelling ? 'Cancelling...' : 'Cancel Order Before Cutoff (Full Refund)'}
-          </button>
-        )}
+          <div className="border-t border-slate-100 pt-4 space-y-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Order Items</h2>
+            {order.items?.map((i) => (
+              <div key={i.id} className="flex justify-between text-sm font-semibold text-slate-800">
+                <span>
+                  {i.itemNameSnapshot} × {i.quantity}
+                </span>
+                <span>₹{((i.unitPricePaise * i.quantity) / 100).toFixed(2)}</span>
+              </div>
+            ))}
+          </div>
+
+          {canCancel && (
+            <button onClick={handleCancel} disabled={cancelling} className="btn-3d-danger w-full py-3 text-sm">
+              {cancelling ? 'Cancelling...' : 'Cancel Order Before Cutoff (Full Refund)'}
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
-        <h2 className="text-sm font-bold text-slate-800 mb-2">Status Timeline</h2>
-        <div className="space-y-2">
+      {/* Status Timeline */}
+      <div className="card-3d p-5 space-y-3">
+        <h2 className="text-sm font-extrabold text-slate-900">Live Status Timeline</h2>
+        <div className="space-y-2.5">
           {history?.map((h) => (
-            <div key={h.id} className="flex justify-between text-xs text-slate-600">
+            <div key={h.id} className="flex justify-between items-center text-xs bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/60">
               <span>
-                <strong>{h.toStatus.replaceAll('_', ' ')}</strong> {h.note ? `— ${h.note}` : ''}
+                <strong className="text-slate-900">{h.toStatus.replaceAll('_', ' ')}</strong>
+                {h.note ? <span className="text-slate-500"> — {h.note}</span> : ''}
               </span>
-              <span>{new Date(h.changedAt).toLocaleTimeString()}</span>
+              <span className="font-mono text-slate-500">{new Date(h.changedAt).toLocaleTimeString()}</span>
             </div>
           ))}
         </div>
@@ -122,4 +154,3 @@ export default function OrderDetailQrPage() {
     </div>
   );
 }
-
