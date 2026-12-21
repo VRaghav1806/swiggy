@@ -2,6 +2,7 @@ package com.swiggy.breaksure.config;
 
 import com.swiggy.breaksure.auth.*;
 import com.swiggy.breaksure.campus.*;
+import com.swiggy.breaksure.mealplan.*;
 import com.swiggy.breaksure.restaurant.*;
 import com.swiggy.breaksure.slot.SlotService;
 import org.springframework.boot.CommandLineRunner;
@@ -27,6 +28,9 @@ public class DevDataSeeder implements CommandLineRunner {
     private final RestaurantCampusLinkRepository linkRepository;
     private final BreakMenuItemRepository menuRepository;
     private final SlotService slotService;
+    private final MealPlanTemplateRepository templateRepository;
+    private final DailyMealEntryRepository dailyMealEntryRepository;
+    private final MealPlanService mealPlanService;
     private final PasswordEncoder passwordEncoder;
 
     public DevDataSeeder(
@@ -40,6 +44,9 @@ public class DevDataSeeder implements CommandLineRunner {
             RestaurantCampusLinkRepository linkRepository,
             BreakMenuItemRepository menuRepository,
             SlotService slotService,
+            MealPlanTemplateRepository templateRepository,
+            DailyMealEntryRepository dailyMealEntryRepository,
+            MealPlanService mealPlanService,
             PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
@@ -51,6 +58,9 @@ public class DevDataSeeder implements CommandLineRunner {
         this.linkRepository = linkRepository;
         this.menuRepository = menuRepository;
         this.slotService = slotService;
+        this.templateRepository = templateRepository;
+        this.dailyMealEntryRepository = dailyMealEntryRepository;
+        this.mealPlanService = mealPlanService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -92,14 +102,14 @@ public class DevDataSeeder implements CommandLineRunner {
         staffRepository.save(staff);
 
         createWindow(iitb.getId(), "Morning Break", LocalTime.of(10, 30), LocalTime.of(10, 50), 90);
-        createWindow(iitb.getId(), "Lunch Break", LocalTime.of(12, 45), LocalTime.of(13, 15), 120);
+        CollectionWindow lunchWin = createWindow(iitb.getId(), "Lunch Break", LocalTime.of(12, 45), LocalTime.of(13, 15), 120);
         createWindow(iitb.getId(), "Evening Break", LocalTime.of(17, 0), LocalTime.of(17, 30), 120);
-        createWindow(iitb.getId(), "Dinner Mess Window", LocalTime.of(19, 45), LocalTime.of(20, 30), 120);
+        CollectionWindow dinnerWin = createWindow(iitb.getId(), "Dinner Mess Window", LocalTime.of(19, 45), LocalTime.of(20, 30), 120);
 
         User r1Owner = createUser("owner1@freshbowls.in", "FreshBowls Owner", "9000000004", Role.RESTAURANT_OWNER, defaultHash);
         Restaurant r1 = createRestaurant(r1Owner.getId(), "FreshBowls Express", "Powai Plaza, Shop 12");
         addLink(r1.getId(), iitb.getId(), mainGate.getId(), 25);
-        addMenuItem(r1.getId(), "Veg Rice Bowl", "Steamed rice with spiced paneer & veggies", 9900, true);
+        BreakMenuItem vegBowl = addMenuItem(r1.getId(), "Veg Rice Bowl", "Steamed rice with spiced paneer & veggies", 9900, true);
         addMenuItem(r1.getId(), "Paneer Tikka Wrap", "Whole wheat wrap with smoky paneer", 11900, true);
         addMenuItem(r1.getId(), "Classic Chicken Roll", "Grilled chicken & mint mayo roll", 12900, false);
 
@@ -107,7 +117,7 @@ public class DevDataSeeder implements CommandLineRunner {
         Restaurant r2 = createRestaurant(r2Owner.getId(), "CampusBites Kitchen", "Market Gate Road, Powai");
         addLink(r2.getId(), iitb.getId(), mainGate.getId(), 20);
         addMenuItem(r2.getId(), "Masala Dosa Box", "2 crispy dosas with sambar & chutney", 8900, true);
-        addMenuItem(r2.getId(), "Chole Kulche Meal", "2 soft kulchas with spiced chole", 9500, true);
+        BreakMenuItem choleMeal = addMenuItem(r2.getId(), "Chole Kulche Meal", "2 soft kulchas with spiced chole", 9500, true);
 
         User studentUser = createUser("aarav@iitb.ac.in", "Aarav Sharma", "9876543210", Role.STUDENT, defaultHash);
         Student student = new Student();
@@ -116,10 +126,20 @@ public class DevDataSeeder implements CommandLineRunner {
         student.setVerificationMethod("EMAIL_DOMAIN");
         student.setCampusVerified(true);
         student.setVerifiedAt(Instant.now());
-        studentRepository.save(student);
+        student = studentRepository.save(student);
+
+        // Seed default recurring daily kitchen tie-ups for demo student
+        saveTemplate(student.getId(), lunchWin.getId(), r1.getId(), mainGate.getId(), vegBowl.getId());
+        saveTemplate(student.getId(), dinnerWin.getId(), r2.getId(), mainGate.getId(), choleMeal.getId());
+
+        // Seed yesterday's historical entries for Monthly Bill view
+        seedHistoricalEntry(student.getId(), LocalDate.now().minusDays(1), lunchWin.getId(), r1, mainGate.getId(), vegBowl, "COLLECTED");
+        seedHistoricalEntry(student.getId(), LocalDate.now().minusDays(1), dinnerWin.getId(), r2, mainGate.getId(), choleMeal, "SKIPPED");
 
         slotService.generateSlotsForDate(LocalDate.now());
         slotService.generateSlotsForDate(LocalDate.now().plusDays(1));
+        mealPlanService.materializeTemplatesForAllActiveStudents(LocalDate.now());
+        mealPlanService.materializeTemplatesForAllActiveStudents(LocalDate.now().plusDays(1));
     }
 
     private User createUser(String email, String name, String phone, Role role, String hash) {
@@ -132,7 +152,7 @@ public class DevDataSeeder implements CommandLineRunner {
         return userRepository.save(u);
     }
 
-    private void createWindow(Long campusId, String name, LocalTime start, LocalTime end, int cutoffMinutes) {
+    private CollectionWindow createWindow(Long campusId, String name, LocalTime start, LocalTime end, int cutoffMinutes) {
         CollectionWindow w = new CollectionWindow();
         w.setCampusId(campusId);
         w.setName(name);
@@ -140,7 +160,7 @@ public class DevDataSeeder implements CommandLineRunner {
         w.setEndTime(end);
         w.setDefaultCutoffMinutes(cutoffMinutes);
         w.setGracePeriodMinutes(15);
-        windowRepository.save(w);
+        return windowRepository.save(w);
     }
 
     private Restaurant createRestaurant(Long ownerId, String name, String address) {
@@ -161,14 +181,43 @@ public class DevDataSeeder implements CommandLineRunner {
         linkRepository.save(link);
     }
 
-    private void addMenuItem(Long restId, String name, String desc, int pricePaise, boolean isVeg) {
+    private BreakMenuItem addMenuItem(Long restId, String name, String desc, int pricePaise, boolean isVeg) {
         BreakMenuItem item = new BreakMenuItem();
         item.setRestaurantId(restId);
         item.setName(name);
         item.setDescription(desc);
         item.setPricePaise(pricePaise);
         item.setVeg(isVeg);
-        menuRepository.save(item);
+        return menuRepository.save(item);
+    }
+
+    private void saveTemplate(Long studentId, Long windowId, Long restId, Long ppId, Long itemId) {
+        MealPlanTemplate t = new MealPlanTemplate();
+        t.setStudentId(studentId);
+        t.setCollectionWindowId(windowId);
+        t.setRestaurantId(restId);
+        t.setPickupPointId(ppId);
+        t.setBreakMenuItemId(itemId);
+        t.setQuantity(1);
+        t.setActive(true);
+        templateRepository.save(t);
+    }
+
+    private void seedHistoricalEntry(
+            Long studentId, LocalDate date, Long windowId, Restaurant r, Long ppId, BreakMenuItem item, String status) {
+        DailyMealEntry e = new DailyMealEntry();
+        e.setStudentId(studentId);
+        e.setSlotDate(date);
+        e.setCollectionWindowId(windowId);
+        e.setRestaurantId(r.getId());
+        e.setPickupPointId(ppId);
+        e.setBreakMenuItemId(item.getId());
+        e.setMealNameSnapshot(item.getName());
+        e.setRestaurantNameSnapshot(r.getName());
+        e.setUnitPricePaise(item.getPricePaise());
+        e.setQuantity(1);
+        e.setStatus(status);
+        dailyMealEntryRepository.save(e);
     }
 }
 
