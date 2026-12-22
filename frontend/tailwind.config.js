@@ -53,6 +53,10 @@ export default {
           '0%': { transform: 'translateX(-100%)' },
           '100%': { transform: 'translateX(200%)' },
         },
+        'ken-burns': {
+          '0%': { transform: 'scale(1) translate3d(0%, 0%, 0)' },
+          '100%': { transform: 'scale(1.08) translate3d(-1.5%, -1%, 0)' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
@@ -63,6 +67,7 @@ export default {
         'float-reverse': 'float-reverse 6.2s ease-in-out infinite',
         'pulse-soft': 'pulse-soft 2s ease-in-out infinite',
         'flow-line': 'flow-line 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+        'ken-burns': 'ken-burns 20s ease-in-out infinite alternate',
       },
     },
   },

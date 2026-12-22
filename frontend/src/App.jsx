@@ -1,6 +1,8 @@
+import { useCallback, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import AppSplashLoader from './components/AppSplashLoader';
 import ProtectedRoute, { getHomePathForRole } from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import StudentRegisterPage from './pages/StudentRegisterPage';
@@ -164,8 +166,12 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
+  const handleSplashDone = useCallback(() => setShowSplash(false), []);
+
   return (
     <AuthProvider>
+      {showSplash && <AppSplashLoader onDone={handleSplashDone} />}
       <BrowserRouter>
         <Navbar />
         <AnimatedRoutes />

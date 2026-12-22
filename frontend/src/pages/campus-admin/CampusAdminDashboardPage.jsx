@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Building2, Clock, MapPin, Plus } from 'lucide-react';
+import { Building2, Clock, MapPin, Plus, Users } from 'lucide-react';
 import { campusAdminApi } from '../../api/endpoints';
 import { ErrorBanner, LoadingSpinner } from '../../components/UiStates';
+import AnimatedVideoBanner from '../../components/AnimatedVideoBanner';
+import { getCampusImage } from '../../utils/mealMedia';
 
 export default function CampusAdminDashboardPage() {
   const [overview, setOverview] = useState(null);
@@ -55,18 +57,95 @@ export default function CampusAdminDashboardPage() {
 
   if (loading) return <div className="max-w-5xl mx-auto p-4"><LoadingSpinner /></div>;
 
+  const ppCount = overview?.pickupPoints?.length ?? 0;
+  const winCount = overview?.collectionWindows?.length ?? 0;
+  const totalCounterCap = (overview?.pickupPoints || []).reduce((sum, p) => sum + (p.maxConcurrentOrders || 0), 0);
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
-      <div className="card-3d p-5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FFEDD5] text-[#EA580C] flex items-center justify-center shrink-0 border border-orange-200">
-            <Building2 className="w-5 h-5" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 space-y-5">
+      {/* Clean Split-Hero: White Command Card + Dedicated 16:9 Network Video */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7 card-3d p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              {overview?.campus?.name ? (
+                <div className="w-12 h-12 rounded-xl bg-white p-1.5 border border-stone-200/90 shadow-sm shrink-0 flex items-center justify-center mt-0.5">
+                  <img
+                    src={getCampusImage(overview.campus.name)}
+                    alt={overview.campus.name}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-orange-50 text-[#EA580C] flex items-center justify-center shrink-0 border border-orange-200/80 mt-0.5">
+                  <Building2 className="w-5 h-5" />
+                </div>
+              )}
+              <div className="space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#EA580C]">
+                  Campus Hub
+                </span>
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
+                  {overview?.campus?.name}
+                </h1>
+                <p className="text-xs sm:text-sm text-zinc-500">
+                  Configure approved campus pickup counters and break collection windows.
+                </p>
+              </div>
+            </div>
+            <span className="font-mono text-xs font-semibold px-3 py-1 rounded-md bg-[#FAF8F5] text-zinc-700 border border-stone-200 shrink-0">
+              {overview?.campus?.code}
+            </span>
           </div>
-          <h1 className="text-title-1">{overview?.campus?.name}</h1>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="bg-[#FAF8F5] border border-stone-200/80 rounded-xl px-3.5 py-3">
+              <div className="flex items-center justify-between gap-1 text-[11px] font-medium text-zinc-500">
+                <span>Pickup Points</span>
+                <MapPin className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+              </div>
+              <div className="font-display text-2xl font-bold text-zinc-900 mt-1">{ppCount}</div>
+            </div>
+            <div className="bg-[#FAF8F5] border border-stone-200/80 rounded-xl px-3.5 py-3">
+              <div className="flex items-center justify-between gap-1 text-[11px] font-medium text-zinc-500">
+                <span>Break Windows</span>
+                <Clock className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+              </div>
+              <div className="font-display text-2xl font-bold text-[#EA580C] mt-1">{winCount}</div>
+            </div>
+            <div className="bg-[#FAF8F5] border border-stone-200/80 rounded-xl px-3.5 py-3">
+              <div className="flex items-center justify-between gap-1 text-[11px] font-medium text-zinc-500">
+                <span>Max Concurrent</span>
+                <Users className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              </div>
+              <div className="font-display text-2xl font-bold text-emerald-700 mt-1">{totalCounterCap}</div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <span className="text-zinc-500">
+              Domain:{' '}
+              <span className="font-mono font-semibold text-zinc-800">
+                {overview?.campus?.allowedEmailDomains || '—'}
+              </span>
+            </span>
+            {overview?.campus?.accessCode && (
+              <span className="bg-orange-50 border border-orange-200/80 text-[#C2410C] font-mono font-semibold rounded-md px-2.5 py-1">
+                Code: {overview.campus.accessCode}
+              </span>
+            )}
+          </div>
         </div>
-        <span className="text-code-4 px-3 py-1 rounded-full bg-[#FFF7ED] border border-orange-200">
-          {overview?.campus?.code}
-        </span>
+
+        <div className="lg:col-span-5 flex items-center">
+          <AnimatedVideoBanner
+            variant="card"
+            mp4Src="/media/admin-network-reel.mp4"
+            posterSrc="/media/dishes/campus-hub.jpg"
+            badge="Campus Operations"
+            caption="Pickup Counters & Break Windows"
+          />
+        </div>
       </div>
 
       <ErrorBanner message={error} onRetry={load} />
